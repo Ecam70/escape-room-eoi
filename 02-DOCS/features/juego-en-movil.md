@@ -2,7 +2,7 @@
 
 - **Fecha**: 2026-12-10
 - **Rama**: `movil` (worktree `.worktrees/movil`)
-- **Estado**: hecho
+- **Estado**: hecho, publicado y probado en móvil real
 
 ## Intención
 
@@ -45,8 +45,8 @@ Que el juego se pueda jugar entero desde el navegador de un móvil, en vertical 
 - Documento: tocar lo amplía de 344 a 750 px y no lo cierra; la X lo cierra.
 - 812x375 horizontal: teclado de la puerta en dos columnas (72 a 303 px de 375); portátil cabe con 7 px de desplazamiento; burbuja de Vicenta dentro de pantalla.
 - Escritorio 1024 px: sin clase `touch`, sin joystick, resolución 2x; aspecto igual que antes.
-- Pendiente de probar en un móvil real: rendimiento y gestos reales de iOS y Android.
+- Móvil real (2026-12-10): probado por la persona en la web publicada; funciona bien.
 
 ## Siguiente paso
 
-Probarlo en un móvil real tras publicar en GitHub Pages.
+Ninguno. Publicado en GitHub Pages y confirmado en un móvil real.
