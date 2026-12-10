@@ -5,3 +5,5 @@ exclude:
   - AGENTS.md
   - 01-TOOLS/
   - 02-DOCS/
+  - supabase.sql
+  - "Jugar (servidor local).command"
