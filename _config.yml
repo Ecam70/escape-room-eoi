@@ -1,0 +1,7 @@
+# GitHub Pages (Jekyll): solo se publica el juego.
+# Jekyll ya omite los archivos y carpetas que empiezan por punto (.rsc.json, .claude/, .codex/...).
+exclude:
+  - CLAUDE.md
+  - AGENTS.md
+  - 01-TOOLS/
+  - 02-DOCS/
