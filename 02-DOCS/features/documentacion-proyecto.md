@@ -2,7 +2,7 @@
 
 - **Fecha**: 2026-12-10
 - **Rama**: `docs-proyecto` (worktree `.worktrees/docs-proyecto`)
-- **Estado**: hecho, pendiente de integrar en `main`
+- **Estado**: hecho e integrado en `main`
 
 ## Intención
 
@@ -26,4 +26,4 @@ Documentar todo el proyecto: qué es el juego, cómo se resuelve, cómo está he
 
 ## Siguiente paso
 
-Integrar la rama `docs-proyecto` en `main` y subirla.
+Ninguno. Mantener la documentación al día cuando cambie el juego.
