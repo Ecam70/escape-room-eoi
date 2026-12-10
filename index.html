@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) document.documentElement.classList.add('touch');</script>
 <title>Escape Room · Coworking EOI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +39,7 @@
   </div>
   <div id="caption"></div>
   <button id="back">← Volver</button>
+  <div id="joy" title="Camina: arriba y abajo avanzan y retroceden, a los lados giras"><div id="joyknob"></div></div>
   <div id="clockctrl" class="hidden">
     <button data-d="-60">− 1 h</button><button data-d="-5">− 5 min</button>
     <span id="clockread">3:10</span>
@@ -69,8 +74,10 @@
     repasando el pitch y el sistema de seguridad ha bloqueado la sala contigo dentro.</p>
     <p>Todo lo que necesitas para salir lo aprendiste en los talleres. Y no estás solo: <b>Vicenta</b>, la Mentora Residente, se ha conectado por videollamada para echarte una mano.</p>
     <ul>
-      <li><b>Arrastra</b> con el ratón para mirar a tu alrededor y usa las <b>flechas</b> del teclado para caminar por la sala.</li>
-      <li><b>Haz clic</b> en los objetos para acercarte, examinarlos y usarlos.</li>
+      <li class="m"><b>Arrastra</b> con el ratón para mirar a tu alrededor y usa las <b>flechas</b> del teclado para caminar por la sala.</li>
+      <li class="m"><b>Haz clic</b> en los objetos para acercarte, examinarlos y usarlos.</li>
+      <li class="t"><b>Arrastra el dedo</b> para mirar a tu alrededor y usa el <b>joystick</b> de abajo a la izquierda para caminar. Pellizca para acercar la vista.</li>
+      <li class="t"><b>Toca</b> los objetos para acercarte, examinarlos y usarlos.</li>
       <li>Selecciona objetos del <b>inventario</b> para utilizarlos en la sala.</li>
       <li>Tienes <b>35 minutos</b>. Tu tiempo entrará en la clasificación.</li>
     </ul>
@@ -85,7 +92,7 @@
       <div id="accessmsg"></div>
     </div>
     <button id="start" disabled>Cargando la sala…</button>
-    <div class="small">Dificultad media-alta · Tiempo máximo: 35 min · Ratón y flechas del teclado</div>
+    <div class="small">Dificultad media-alta · Tiempo máximo: 35 min · <span class="m">Ratón y flechas del teclado</span><span class="t">Pantalla táctil · mejor con el móvil en horizontal</span></div>
   </div>
 </div>
 

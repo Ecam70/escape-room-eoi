@@ -200,3 +200,109 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:25;transition:opacity 1.6s}
 #fade.on{opacity:1}
 @media (max-height:700px){.introcard{padding:24px 30px}.introcard h1{font-size:34px}}
+
+/* ---------- Táctil y móvil ---------- */
+html:not(.touch) .t,html.touch .m{display:none!important}
+#gl{touch-action:none}
+button,.slot,#joy{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.touch #tooltip{display:none}
+html.touch .slot:hover,html.touch #vicbtn:hover{transform:none}
+
+/* joystick para caminar (solo en táctil, en la vista general de la sala) */
+#joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:26px;width:118px;height:118px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.06) 0 38%,rgba(14,19,32,.55) 40%);border:1.5px solid var(--line);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;touch-action:none;z-index:21}
+#joy.on{display:block;animation:rise .3s}
+#joy::before,#joy::after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:6px solid transparent;opacity:.45}
+#joy::before{top:7px;border-bottom-color:#fff} #joy::after{bottom:7px;border-top-color:#fff}
+#joyknob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
+  background:rgba(243,241,236,.85);box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .12s}
+#joy.act #joyknob{transition:none;background:var(--teal)}
+
+/* documentos ampliados en táctil */
+#ovbox.zoom{display:block;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+#ovbox.zoom>div{width:max-content;padding:76px 12px 24px;align-items:flex-start!important}
+#ovbox.zoom canvas.doc{max-width:none;max-height:none;width:200vw;animation:none}
+
+html.touch #ovclose{z-index:2;width:50px;height:50px;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+
+/* pantallas estrechas (móvil en vertical) */
+@media (max-width:700px){
+  #topbar{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;gap:6px}
+  .brand{padding:6px 9px}.brand span{display:none}
+  .stats{gap:5px}
+  .stat{min-width:0;padding:4px 9px;border-radius:10px}
+  .stat i{font-size:9px;letter-spacing:.06em}
+  .stat b{font-size:15px}
+  .tools{gap:5px}
+  .tools button{width:36px;height:36px;border-radius:10px;font-size:15px}
+  #caption{top:calc(max(8px,env(safe-area-inset-top)) + 54px);max-width:94vw;font-size:14px;padding:9px 14px}
+  #invwrap{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));transform:none}
+  #invinfo{max-width:94vw}
+  #inv{min-width:0;max-width:100%;min-height:64px;padding:7px;gap:6px;overflow-x:auto;justify-content:safe center;border-radius:14px}
+  .slot{width:50px;height:50px;flex:none}
+  .slot svg,.slot .pi{width:36px;height:36px}.slot .pi{font-size:9px}
+  #back{left:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 76px);padding:11px 16px}
+  #joy{left:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 80px);width:112px;height:112px}
+  #vic{right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 76px);gap:8px}
+  #vicbtn{width:64px;height:64px}
+  #vicbubble{max-width:calc(100vw - 96px);padding:12px 14px 10px;margin-bottom:20px}
+  #victext{font-size:14.5px}
+  #vic.tv{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 82px)}
+  #vic.tv #vicbubble{width:94vw}
+  #clockctrl{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 150px);gap:5px;padding:7px;max-width:96vw}
+  #clockctrl button{padding:9px 8px;font-size:13px;white-space:nowrap}
+  #clockread{min-width:54px;font-size:19px}
+  .laptop{width:96vw;height:86vh;height:86dvh;border-width:6px}
+  .lt-login{justify-content:safe center;overflow:auto;padding:12px 4px}
+  .lt-hint{font-size:13px;padding:0 6px}
+  .kb{gap:4px}.kb div{gap:3px}
+  .kb button{width:calc((96vw - 12px - 8px - 27px) / 10);height:42px;font-size:15px;padding:0}
+  .kb button.w{width:calc((96vw - 12px - 8px - 27px) / 5)}
+  .lt-tabs button{padding:8px 10px;font-size:12px}
+  .lt-body{padding:10px}
+  .sheet{font-size:12.5px}.sheet td,.sheet th{padding:6px 7px}.sheet td.note{font-size:18px}
+  .chat div{font-size:13.5px;max-width:94%}
+  .help{padding:20px 20px;margin:0 8px;max-height:80vh;overflow:auto;font-size:14.5px}
+  #ovbox{max-height:96vh;max-height:96dvh;overflow:auto}
+  .introcard{padding:24px 20px;border-radius:20px;max-height:94dvh}
+  .introcard h1{font-size:31px}
+  .introcard p{font-size:14.5px}
+  .introcard ul{font-size:14px;line-height:1.6}
+  .endstats{gap:8px}.endstats div{padding:10px 6px}.endstats b{font-size:19px}
+  .endvic canvas{width:72px;height:72px}
+}
+@media (max-width:380px){ .brand{display:none} .stats{margin-left:0} .tools{margin-left:auto} }
+
+/* pantallas bajas (móvil en horizontal) */
+@media (max-height:500px){
+  #topbar{top:max(6px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+  .stat{padding:3px 10px}.stat b{font-size:15px}
+  .tools button{width:34px;height:34px}
+  #caption{top:54px;font-size:14px;padding:8px 14px;max-width:min(640px,70vw)}
+  #invwrap{left:50%;right:auto;transform:translateX(-50%);bottom:6px;max-width:calc(100vw - 2 * 150px)}
+  #inv{min-height:56px;min-width:0;padding:6px;overflow-x:auto;justify-content:safe center}
+  .slot{width:44px;height:44px;flex:none}.slot svg,.slot .pi{width:32px;height:32px}
+  #back{left:max(10px,env(safe-area-inset-left));bottom:10px}
+  #joy{left:max(14px,env(safe-area-inset-left));bottom:10px;width:104px;height:104px}
+  #vic{right:max(10px,env(safe-area-inset-right));bottom:10px}
+  #vicbtn{width:58px;height:58px}
+  #vicbubble{max-height:56vh;overflow:auto;margin-bottom:14px;max-width:min(420px,52vw)}
+  #vic.tv{bottom:72px}
+  #vic.tv #vicbubble{max-height:52vh}
+  #clockctrl{bottom:72px;padding:6px}
+  #clockctrl button{padding:7px 10px}
+  .laptop{height:94vh;height:94dvh;border-width:6px}
+  .lt-login{justify-content:safe center;overflow:auto;padding:8px 0;gap:6px}
+  .lt-user{width:40px;height:40px;font-size:17px}.lt-name{font-size:15px}
+  .lt-pass div{width:38px;height:42px;font-size:21px}
+  .lt-dates div{width:52px;font-size:18px}
+  .kb button{height:34px}
+  .keypad{width:min(520px,90vw);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:16px;align-items:start}
+  .keypad .kp-grid{grid-column:2;grid-row:1 / span 2;gap:7px}
+  .kp-grid button{height:44px;font-size:19px}
+  .kp-disp{height:52px;font-size:24px}
+  .help{max-height:84vh;overflow:auto}
+  #ovclose{top:8px;right:10px}
+  .introcard{padding:20px 26px;max-height:96dvh}.introcard h1{font-size:28px}
+}

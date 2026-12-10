@@ -10,6 +10,9 @@
   };
   let yaw = 0, pitch = -.05, camBusy = false, zoneCamCur = null, ov = null, hoverIt = null, mouseMoved = true;
   const par = new THREE.Vector2();
+  // pantalla táctil (móvil o tableta): joystick, pellizco y textos adaptados
+  const TOUCH = document.documentElement.classList.contains('touch'), joy = { x: 0, y: 0 };
+  let lastPT = 'mouse';
 
   /* ---------- utilidades ---------- */
   const tweens = [], eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eout = t => 1 - Math.pow(1 - t, 3);
@@ -129,7 +132,11 @@
       d.innerHTML = it.postit ? `<div class="pi" style="background:${ER.POSTITS[id].color}">${ER.POSTITS[id].text}</div>` : it.icon;
       d.onmouseenter = () => { const i = $('invinfo'); i.innerHTML = `<b>${it.name}</b> · ${it.desc}`; i.classList.add('on'); };
       d.onmouseleave = () => $('invinfo').classList.remove('on');
-      d.onclick = e => { e.stopPropagation(); invClick(id); };
+      d.onclick = e => {
+        e.stopPropagation();
+        if (TOUCH) { const i = $('invinfo'); i.innerHTML = `<b>${it.name}</b> · ${it.desc}`; i.classList.add('on'); clearTimeout(i._t); i._t = setTimeout(() => i.classList.remove('on'), 3200); }
+        invClick(id);
+      };
       el.appendChild(d);
     });
   }
@@ -143,7 +150,7 @@
   function toggleUV() {
     S.uv = !S.uv; sfx.uv(); renderInv(); $('uvvig').classList.toggle('on', S.uv);
     const a = S.uvK, b = S.uv ? 1 : 0; tw(.7, t => { S.uvK = a + (b - a) * t; applyDim(); });
-    if (S.uv && !S.flags.uvFirst) { S.flags.uvFirst = 1; vicSay('¡Luz ultravioleta! Con ella aparecen tintas que a simple vista no existen. Pasea el haz por la sala: mueve el ratón.'); }
+    if (S.uv && !S.flags.uvFirst) { S.flags.uvFirst = 1; vicSay('¡Luz ultravioleta! Con ella aparecen tintas que a simple vista no existen. Pasea el haz por la sala: ' + (TOUCH ? 'arrastra el dedo por la pantalla.' : 'mueve el ratón.')); }
   }
   function applyDim() {
     const k = 1 - S.uvK * .9;
@@ -154,10 +161,10 @@
 
   /* ---------- overlays ---------- */
   function openOv(kind, node, onClose) { ov = kind; const b = $('ovbox'); b.innerHTML = ''; b.appendChild(node); $('overlay').classList.remove('hidden'); $('overlay')._close = onClose; hover(null); vicSync(); }
-  function closeOv() { if (!ov) return; const c = $('overlay')._close; ov = null; $('overlay').classList.add('hidden'); $('ovbox').innerHTML = ''; if (c) c(); vicSync(); }
+  function closeOv() { if (!ov) return; const c = $('overlay')._close; ov = null; $('overlay').classList.add('hidden'); $('ovbox').innerHTML = ''; $('ovbox').classList.remove('zoom'); if (c) c(); vicSync(); }
   function showDoc(id) {
     const d = ER.docs[id], w = document.createElement('div'); w.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px';
-    d.c.className = 'doc'; w.appendChild(d.c); const cap = document.createElement('div'); cap.className = 'doccap'; cap.textContent = d.cap + ' · clic fuera para cerrar'; w.appendChild(cap);
+    d.c.className = 'doc'; w.appendChild(d.c); const cap = document.createElement('div'); cap.className = 'doccap'; cap.textContent = d.cap + (TOUCH ? ' · toca el documento para ampliarlo · ✕ para cerrar' : ' · clic fuera para cerrar'); w.appendChild(cap);
     sfx.page(); openOv('doc', w);
   }
   const el = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
@@ -227,7 +234,7 @@
     if (msg) { d.classList.add('sm'); d.textContent = msg; }
     else if (!S.cardIn) { d.classList.add('sm'); d.textContent = 'ACERQUE SU TARJETA'; }
     else { d.classList.remove('sm'); d.textContent = (kpCode + '----').slice(0, 4).split('').join(' '); }
-    const c = $('kpc'); c.classList.toggle('ok', S.cardIn); c.querySelector('span').textContent = S.cardIn ? 'Tarjeta de coworker validada' : 'Lector de tarjetas · haz clic para pasar la tuya';
+    const c = $('kpc'); c.classList.toggle('ok', S.cardIn); c.querySelector('span').textContent = S.cardIn ? 'Tarjeta de coworker validada' : 'Lector de tarjetas · ' + (TOUCH ? 'toca' : 'haz clic') + ' para pasar la tuya';
   }
   function kpKey(ch) {
     if (S.over) return;
@@ -412,21 +419,48 @@
     if (it) { tt.textContent = it.label; tt.style.opacity = 1; } else tt.style.opacity = 0;
   }
   function bindInput() {
-    const cv = $('gl'); let down = null, moved = 0;
+    const cv = $('gl'); let down = null, moved = 0, pinch = 0; const pts = new Map();
+    const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
     const setM = e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight) * 2 + 1; mouseMoved = true; const tt = $('tooltip'); tt.style.left = Math.min(e.clientX + 16, innerWidth - 240) + 'px'; tt.style.top = e.clientY + 18 + 'px'; };
-    cv.addEventListener('pointerdown', e => { if (e.button !== 0) return; down = { x: e.clientX, y: e.clientY }; moved = 0; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return; lastPT = e.pointerType; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+      if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; moved = 0; if (e.pointerType !== 'mouse') setM(e); }
+      else { moved = 999; pinch = pdist(); }   // dos dedos: pellizco, nunca un toque
+    });
     cv.addEventListener('pointermove', e => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size >= 2) {
+        const d = pdist();
+        if (pinch && S.zone === 'home' && !camBusy) { camera.fov = THREE.MathUtils.clamp(camera.fov * pinch / d, 32, 60); camera.updateProjectionMatrix(); }
+        pinch = d; return;
+      }
       setM(e);
-      if (down) {
-        const dx = e.clientX - down.x, dy = e.clientY - down.y; moved += Math.abs(dx) + Math.abs(dy); down.x = e.clientX; down.y = e.clientY;
-        if (moved > 6 && S.zone === 'home' && !camBusy && S.started) { cv.classList.add('drag'); yaw += dx * .0034; pitch = THREE.MathUtils.clamp(pitch + dy * .0034, -1.0, .75); hover(null); }
+      if (down && e.pointerId === down.id) {
+        const dx = e.clientX - down.x, dy = e.clientY - down.y, k = e.pointerType === 'mouse' ? .0034 : .0052; moved += Math.abs(dx) + Math.abs(dy); down.x = e.clientX; down.y = e.clientY;
+        if (moved > (e.pointerType === 'mouse' ? 6 : 10) && S.zone === 'home' && !camBusy && S.started) { cv.classList.add('drag'); yaw += dx * k; pitch = THREE.MathUtils.clamp(pitch + dy * k, -1.0, .75); hover(null); }
       }
     });
-    cv.addEventListener('pointerup', e => {
-      cv.classList.remove('drag'); if (!down) return; down = null; setM(e);
-      if (moved <= 6) { const it = pick(); if (it) act(it); }
-    });
-    cv.addEventListener('contextmenu', e => { e.preventDefault(); exitZone(); });
+    const up = (e, cancel) => {
+      pts.delete(e.pointerId); if (pts.size < 2) pinch = 0;
+      if (!down || e.pointerId !== down.id) return;
+      cv.classList.remove('drag'); down = null; if (cancel) return; setM(e);
+      if (moved <= (e.pointerType === 'mouse' ? 6 : 10)) { const it = pick(); if (it) act(it); }
+    };
+    cv.addEventListener('pointerup', e => up(e));
+    cv.addEventListener('pointercancel', e => up(e, true));
+    // clic derecho = Volver; en táctil la pulsación larga también lanza este evento y no debe salir del reto
+    cv.addEventListener('contextmenu', e => { e.preventDefault(); if (lastPT === 'mouse' && !TOUCH) exitZone(); });
+    // joystick táctil: arriba y abajo avanzan y retroceden, a los lados giras
+    const jz = $('joy'), jk = $('joyknob'); let jid = null;
+    const jset = e => {
+      const r = jz.getBoundingClientRect(), M = r.width * .3; let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+      const l = Math.hypot(dx, dy); if (l > M) { dx *= M / l; dy *= M / l; }
+      jk.style.transform = `translate(${dx}px,${dy}px)`; joy.x = dx / M; joy.y = -dy / M;
+    };
+    const jend = e => { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; jk.style.transform = ''; jz.classList.remove('act'); };
+    jz.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; try { jz.setPointerCapture(e.pointerId); } catch (x) { } jz.classList.add('act'); jset(e); });
+    jz.addEventListener('pointermove', e => { if (e.pointerId === jid) jset(e); });
+    jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
     cv.addEventListener('wheel', e => { if (S.zone !== 'home' || camBusy) return; camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * .03, 32, 60); camera.updateProjectionMatrix(); }, { passive: true });
     addEventListener('keydown', e => {
       if (MOVE.includes(e.code) && !ov && S.started && !S.over && e.target.tagName !== 'INPUT') { keys[e.code] = true; e.preventDefault(); return; }
@@ -438,15 +472,21 @@
     addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
     $('back').onclick = exitZone;
     $('vicbtn').onclick = () => { sfx.click(); vicMenu(); };
-    $('overlay').addEventListener('pointerdown', e => { if (e.target === $('overlay') || e.target === $('ovclose') || (ov === 'doc')) closeOv(); });
+    $('overlay').addEventListener('click', e => {
+      // en táctil, tocar el documento lo amplía (y se desplaza con el dedo); se cierra con la X o tocando fuera
+      if (ov === 'doc' && TOUCH && e.target.tagName === 'CANVAS') { $('ovbox').classList.toggle('zoom'); return; }
+      if (e.target === $('overlay') || e.target === $('ovclose') || (ov === 'doc' && !TOUCH)) closeOv();
+    });
     document.querySelectorAll('#clockctrl button').forEach(b => b.onclick = () => clockStep(+b.dataset.d));
     $('btn-sound').onclick = () => { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; $('btn-sound').classList.toggle('off', muted); };
+    if (!document.fullscreenEnabled) $('btn-full').classList.add('hidden');   // p. ej. Safari en iPhone
     $('btn-full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { }); };
     $('btn-help').onclick = () => openOv('help', el(`<div class="help"><h3>Cómo se juega</h3><ul>
-      <li><b>Arrastra</b> para mirar la sala. La <b>rueda</b> acerca la vista.</li><li>Con las <b>flechas</b> (o W, A, S, D) caminas por la sala: ↑ y ↓ avanzan y retroceden, ← y → giran.</li><li><b>Clic</b> en un objeto resaltado para acercarte o usarlo. <b>Volver</b> (o clic derecho) te devuelve a donde estabas.</li>
+      ${TOUCH ? `<li><b>Arrastra el dedo</b> para mirar la sala. <b>Pellizca</b> con dos dedos para acercar la vista.</li><li>Con el <b>joystick</b> de abajo a la izquierda caminas: arriba y abajo avanzan y retroceden, a los lados giras.</li><li><b>Toca</b> un objeto para acercarte o usarlo. <b>Volver</b> te devuelve a donde estabas.</li><li>Se juega mejor con el móvil en <b>horizontal</b>.</li>`
+      : `<li><b>Arrastra</b> para mirar la sala. La <b>rueda</b> acerca la vista.</li><li>Con las <b>flechas</b> (o W, A, S, D) caminas por la sala: ↑ y ↓ avanzan y retroceden, ← y → giran.</li><li><b>Clic</b> en un objeto resaltado para acercarte o usarlo. <b>Volver</b> (o clic derecho) te devuelve a donde estabas.</li>`}
       <li>Tienes <b>35 minutos</b> para salir: el contador de arriba marca lo que te queda.</li>
-      <li>Los objetos que recoges van al <b>inventario</b>. Los pósits se seleccionan y se pegan; las notas se leen con un clic; la linterna se enciende y se apaga.</li>
-      <li><b>Vicenta</b> está en la pantalla de la pared: haz clic en ella para hablar y pedirle pistas en tres niveles: orientación, empujón y solución. Dentro de un reto aparece también abajo a la derecha, para preguntarle por ese reto.</li></ul></div>`));
+      <li>Los objetos que recoges van al <b>inventario</b>. Los pósits se seleccionan y se pegan; las notas se leen con ${TOUCH ? 'un toque' : 'un clic'}; la linterna se enciende y se apaga.</li>
+      <li><b>Vicenta</b> está en la pantalla de la pared: ${TOUCH ? 'tócala' : 'haz clic en ella'} para hablar y pedirle pistas en tres niveles: orientación, empujón y solución. Dentro de un reto aparece también abajo a la derecha, para preguntarle por ese reto.</li></ul></div>`));
     $('again').onclick = () => location.reload();
     addEventListener('resize', resize);
   }
@@ -526,17 +566,18 @@
   const BLOCKS = [[-2, 2, -1.9, .1], [-5.5, -4.7, -3.95, -1.75], [-5.5, -4.6, 0, 2.7], [-5.35, -2.45, 3.2, 4.5], [4.8, 5.5, 1.2, 3.8], [4.7, 5.5, -2.95, -.25], [4.1, 5.5, -4.5, -3.1]];
   const free = (x, z) => Math.abs(x) <= 5.1 && Math.abs(z) <= 4.1 && !BLOCKS.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]);
   function walk(dt) {
-    const f = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), r = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
+    const jx = Math.abs(joy.x) > .18 ? joy.x : 0, jy = Math.abs(joy.y) > .18 ? joy.y : 0;
+    const f = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0) + jy, s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), r = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0) - jx * .85;
     if (!f && !s && !r) return; yaw += r * 1.7 * dt; mouseMoved = true;
     if (!f && !s) return;
-    const sn = Math.sin(yaw), cs = Math.cos(yaw), k = 2.3 * dt / Math.hypot(f, s), dx = (-sn * f + cs * s) * k, dz = (-cs * f - sn * s) * k;
+    const n = Math.hypot(f, s), sn = Math.sin(yaw), cs = Math.cos(yaw), k = 2.3 * dt * Math.min(1, n) / n, dx = (-sn * f + cs * s) * k, dz = (-cs * f - sn * s) * k;
     if (free(HOME.x + dx, HOME.z)) HOME.x += dx; if (free(HOME.x, HOME.z + dz)) HOME.z += dz;
   }
   const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
   /* ---------- bucle ---------- */
   const tmpV = new THREE.Vector3(), tmpD = new THREE.Vector3(), tmpR = new THREE.Vector3(), clock = new THREE.Clock();
-  let blinkAt = 3, tvState = '', lastSec = -1;
+  let blinkAt = 3, tvState = '', lastSec = -1, joyOn = false;
   function frame() {
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), .05), now = performance.now();
@@ -550,6 +591,7 @@
       }
     }
     if (mouseMoved && !camBusy) { mouseMoved = false; hover(pick()); }
+    if (TOUCH) { const jv = S.started && !S.over && S.zone === 'home' && !ov && !camBusy; if (jv !== joyOn) { joyOn = jv; $('joy').classList.toggle('on', jv); if (!jv) { joy.x = joy.y = 0; $('joyknob').style.transform = ''; } } }
     // luz ultravioleta
     if (S.uvK > .01) {
       ray.setFromCamera(mouse, camera); tmpD.copy(ray.ray.direction); uvSpot.position.copy(camera.position); uvSpot.target.position.copy(camera.position).addScaledVector(tmpD, 4);
@@ -580,15 +622,16 @@
     try { await Promise.race([Promise.all(['700 20px Outfit', '800 20px Outfit', '400 20px Outfit', '500 20px Caveat', '700 20px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3500))]); } catch (e) { }
     const cv = $('gl');
     renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false);
+    const DPR = Math.min(devicePixelRatio, TOUCH ? 1.5 : 2);   // en móvil, menos píxeles: más fluido y menos batería
+    renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight, false);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x07090f);
     const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new ADDONS.RoomEnvironment(), .04).texture; scene.environmentIntensity = envBase;
     camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .05, 60); camera.position.copy(HOME); scene.add(camera);
     ER.makeTextures(); ER.buildWorld(scene); R = ER.refs;
     uvSpot = new THREE.SpotLight(0x8a4dff, 0, 14, .24, .85, 1.0); scene.add(uvSpot); scene.add(uvSpot.target);
-    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 });
-    composer = new ADDONS.EffectComposer(renderer, rt); composer.setPixelRatio(Math.min(devicePixelRatio, 2)); composer.setSize(innerWidth, innerHeight);
+    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: TOUCH ? 2 : 4 });
+    composer = new ADDONS.EffectComposer(renderer, rt); composer.setPixelRatio(DPR); composer.setSize(innerWidth, innerHeight);
     composer.addPass(new ADDONS.RenderPass(scene, camera));
     outline = new ADDONS.OutlinePass(new THREE.Vector2(innerWidth, innerHeight), scene, camera); outline.edgeStrength = 3.2; outline.edgeGlow = .5; outline.edgeThickness = 1.6;
     outline.visibleEdgeColor.set(0xffffff); outline.hiddenEdgeColor.set(0x19c3b1); composer.addPass(outline);
