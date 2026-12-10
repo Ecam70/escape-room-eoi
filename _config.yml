@@ -7,3 +7,4 @@ exclude:
   - 02-DOCS/
   - supabase.sql
   - "Jugar (servidor local).command"
+  - README.md
