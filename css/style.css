@@ -358,12 +358,31 @@ button:focus-visible,.cv-blk:focus-visible,summary:focus-visible{outline:3px sol
 #tuto .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 #tuto .row button{border:none;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:#e9ebf0;color:#1b2130}
 #tuto .row button.pri{background:var(--coral);color:#fff}
-.tsteps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
-.tsteps li{padding-left:58px;position:relative;min-height:20px}
-.tsteps li:not(.cur) .td{display:none}   /* solo el paso actual muestra su explicación: la tarjeta tapa menos la sala */
-.tsteps li i{position:absolute;left:0;top:1px;font-style:normal;font-size:11px;font-weight:700;color:#1f6f5c;background:#d8f2ec;border-radius:6px;padding:1px 6px}
-.tsteps li:not(.ok) i{background:#eceef2}.tsteps li:not(.ok) i::after{content:'Pendiente';color:#69718a}
-.tsteps li.ok{color:#69718a}
+.tt-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tt-title{color:var(--coral);font-size:15px}
+#tuto>b.tt-title{display:block;margin-bottom:4px}
+.tt-dots{display:flex;gap:5px}.tt-dots i{width:9px;height:9px;border-radius:50%;background:#dfe2e8}
+.tt-dots i.ok{background:#1f6f5c}.tt-dots i.cur{background:var(--coral);box-shadow:0 0 0 3px rgba(240,86,74,.25)}
+.tt-n{margin-left:auto;color:#69718a;font-size:12.5px;font-weight:600}
+.tt-step{display:flex;gap:12px;align-items:center}
+.tt-step b{display:block;font-size:16px}.tt-step span{display:block;color:#3b4254}
+.tt-ico{flex:none;width:46px;height:46px;border-radius:12px;background:#d8f2ec;display:grid;place-items:center}
+.tt-ico svg{width:34px;height:34px}
+.tt-look svg{animation:ttsway 1.6s ease-in-out infinite}.tt-walk svg{animation:ttpulse 1.2s ease-in-out infinite}
+.tt-examine svg,.tt-pick svg{animation:ttpulse 1.4s ease-in-out infinite}
+.tt-ok{background:#fff}
+@keyframes ttsway{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@keyframes ttpulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.08)}}
+.tt-bar{height:6px;border-radius:3px;background:#e6e8ee;margin-top:10px;overflow:hidden}
+.tt-bar i{display:block;height:100%;width:0;background:#1f6f5c;border-radius:3px;transition:width .2s}
+#tuto.good{box-shadow:0 0 0 3px #1f6f5c,0 14px 44px rgba(0,0,0,.5)}
+#tutmark{position:fixed;left:0;top:0;pointer-events:none;z-index:5}
+#tutmark i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--coral);box-shadow:0 0 0 4px rgba(240,86,74,.25);animation:ttring 1.3s ease-in-out infinite}
+#tutmark b{position:absolute;left:50%;top:38px;transform:translateX(-50%);white-space:nowrap;background:var(--coral);color:#fff;font-size:13px;padding:3px 10px;border-radius:999px}
+#tutmark.out i{border:none;box-shadow:none;width:0;height:0;left:-14px;top:-14px;border-left:28px solid var(--coral);border-top:14px solid transparent;border-bottom:14px solid transparent;border-right:0;width:0;height:0;animation:none;border-radius:0;transform-origin:14px 14px}
+#tutmark.out.left b{left:-12px;transform:none}#tutmark.out:not(.left) b{left:auto;right:-12px;transform:none}
+@keyframes ttring{0%,100%{transform:scale(.85);opacity:1}50%{transform:scale(1.12);opacity:.7}}
+#joy.tutpulse{box-shadow:0 0 0 4px var(--coral),0 0 26px rgba(240,86,74,.7);animation:ttpulse 1.2s ease-in-out infinite}
 
 /* cuaderno */
 .nb{width:min(720px,94vw);height:min(600px,84vh);background:#fbfaf7;color:#1b2130;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7)}
@@ -441,7 +460,7 @@ button:focus-visible,.cv-blk:focus-visible,summary:focus-visible{outline:3px sol
   #zpanel{left:8px;top:calc(max(8px,env(safe-area-inset-top)) + 54px);max-width:calc(100vw - 16px);padding:9px 11px;font-size:13.5px}
   #tuto{top:calc(max(8px,env(safe-area-inset-top)) + 54px);padding:10px 14px;font-size:13.5px;line-height:1.35}
   #tuto .row{margin-top:6px}#tuto .row button{padding:7px 14px}
-  .tsteps{gap:3px}
+  .tt-ico{width:40px;height:40px}.tt-ico svg{width:30px;height:30px}.tt-step b{font-size:15px}
   .nb{height:88vh;height:88dvh}
   .nb-body{padding:12px 14px 16px}
   .cv{width:98vw;height:94dvh;border-radius:14px}
@@ -453,7 +472,7 @@ button:focus-visible,.cv-blk:focus-visible,summary:focus-visible{outline:3px sol
   #zpanel button{min-height:32px;padding:5px 8px}
   #tuto{top:50px;padding:8px 14px;font-size:13px;width:min(420px,60vw)}
   #tuto .row{margin-top:4px}#tuto .row button{padding:5px 12px;font-size:13px}
-  .tsteps{gap:2px}
+  .tt-head{margin-bottom:4px}.tt-ico{width:34px;height:34px}.tt-ico svg{width:26px;height:26px}.tt-step b{font-size:14px}.tt-bar{margin-top:6px}
   .nb{height:94dvh}
   .cv{height:96dvh}.cv-head{padding:8px 14px 4px}.cv-head span{display:none}
   .cv-grid{grid-auto-rows:minmax(92px,auto)}

@@ -94,7 +94,7 @@ export async function entrar(name = 'PRUEBA-E2E', tutorial = true) {
     const cx = innerWidth * .5, cy = innerHeight * .42; await dragOn(cx, cy, cx + 240, cy, 12); await dragOn(cx, cy, cx - 120, cy, 8);
     await caminar(-1, .9);
     await clickObj('window'); await clickObj('item:pen');
-    check(/listo/i.test($('#tuto').textContent), 'tutorial completado con mirar, caminar, examinar y recoger');
+    check(/completado/i.test($('#tuto').textContent), 'tutorial completado con mirar, caminar, examinar y recoger');
     check(st().endAt === null, 'el reloj sigue parado al acabar el tutorial');
     await btn('ir con vicenta');
   }

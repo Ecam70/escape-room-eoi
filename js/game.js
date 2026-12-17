@@ -64,8 +64,10 @@
 
   /* ---------- mensajes ---------- */
   let capT = 0;
+  // con el tutorial abierto, los mensajes salen justo debajo de su tarjeta para que no los tape
+  function placeCaption() { const t = $('tuto'), c = $('caption'); c.style.top = t.classList.contains('hidden') ? '' : Math.round(t.getBoundingClientRect().bottom + 8) + 'px'; }
   function say(t, ms) {
-    const c = $('caption'); c.textContent = t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), ms || Math.max(3800, t.length * 62));
+    const c = $('caption'); placeCaption(); c.textContent = t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), ms || Math.max(3800, t.length * 62));
     const m = document.querySelector('#ovbox .ovmsg'); if (m) m.textContent = t;   // dentro de una ventana, el mensaje se ve en ella
   }
   let vicT = 0, talkUntil = 0;
@@ -194,7 +196,7 @@
     noteMaria: { name: 'Nota de María', desc: 'Una nota doblada. Tócala para leer.', doc: 'maria', icon: svg('<rect x="9" y="7" width="30" height="34" rx="2" fill="#fdf3e3" stroke="#d6c7a8" stroke-width="1.5"/><path d="M14 16h20M14 22h20M14 28h14" stroke="#1d3f8f" stroke-width="2"/><path d="M26 36h9" stroke="#b3261e" stroke-width="2"/>') },
     uv: { name: 'Linterna ultravioleta', desc: 'Tócala para encenderla o apagarla. Revela tintas invisibles.', icon: svg('<rect x="8" y="20" width="22" height="9" rx="3" fill="#2a2d35"/><path d="M30 18l9-4v21l-9-4z" fill="#8d939c"/><circle cx="40" cy="24.500" r="3.500" fill="#a16bff"/><path d="M44 17l3-2M45 24.500h3M44 32l3 2" stroke="#a16bff" stroke-width="2" stroke-linecap="round"/>') },
     card: { name: 'Tarjeta de coworker', desc: 'Tarjeta de acceso del Coworking EOI. Sirve para el lector de la puerta.', icon: svg('<rect x="5" y="12" width="38" height="25" rx="3" fill="#fafafa"/><rect x="5" y="17" width="38" height="6" fill="#ff5a4e"/><rect x="10" y="28" width="14" height="3" fill="#9aa2b4"/><text x="29" y="33" font-size="7" font-weight="800" fill="#1b2130">EOI</text>') },
-    pen: { name: 'Bolígrafo', desc: 'Tócalo para abrir tu cuaderno: documentos, pistas y avances.', icon: svg('<path d="M10 38l4-10L33 9l6 6-19 19z" fill="#1d2a44"/><path d="M33 9l6 6 3-3-6-6z" fill="#f0564a"/><path d="M10 38l4-10 6 6z" fill="#e9dcc2"/>') }
+    pen: { name: 'Bolígrafo', desc: 'Tócalo para abrir tu cuaderno: documentos, pistas y avances.', icon: svg('<path d="M10 38l4-10L33 9l6 6-19 19z" fill="#f4f6fb" stroke="#9fb3d9" stroke-width="1.2"/><path d="M14 28l19-19 2 2-19 19z" fill="#3a6fd8"/><path d="M33 9l6 6 3-3-6-6z" fill="#f0564a"/><path d="M10 38l4-10 6 6z" fill="#e2b64a"/>') }
   };
   const PCOLOR = { pi_seg: 'amarillo', pi_ing: 'naranja', pi_cost: 'verde', pi_met: 'rosa' };
   function info(id) {
@@ -708,7 +710,7 @@
     flyTo(c.pos, c.look, null, () => {
       zoneCamCur = c;
       if (z === 'tv' && S.zone === 'tv') {
-        if (!S.endAt) { if (tut) tutEnd(true); vicSay('¡Hola! Soy Vicenta, la Mentora Residente. El sistema ha bloqueado la puerta, pero tranquilidad: todo lo que necesitas lo vimos en los talleres. Si te atascas, vuelve a esta pantalla: la orientación es gratis; las pistas y las soluciones cuentan. Tu cuaderno guarda lo que vayas descubriendo. Cuando cierres este mensaje empezará la cuenta atrás de ' + Math.round(LIMIT / 60) + ' minutos.', [['¡Empezar!', () => { startClock(); vicBye(); }, 1]], true); }
+        if (!S.endAt) { if (tut) tutEnd(true); else hideTuto(); vicSay('¡Hola! Soy Vicenta, la Mentora Residente. El sistema ha bloqueado la puerta, pero tranquilidad: todo lo que necesitas lo vimos en los talleres. Si te atascas, vuelve a esta pantalla: la orientación es gratis; las pistas y las soluciones cuentan. Tu cuaderno guarda lo que vayas descubriendo. Cuando cierres este mensaje empezará la cuenta atrás de ' + Math.round(LIMIT / 60) + ' minutos.', [['¡Empezar!', () => { startClock(); vicBye(); }, 1]], true); }
         else vicMenu();
       }
       if (z === 'lego' && has('brick')) { drop('brick'); S.flags.blueOnTable = 1; R.bricks.blue.g.visible = true; sfx.pick(); say('Dejas la pieza azul sobre la mesa, con las demás.'); save(); renderZPanel(); }
@@ -731,37 +733,74 @@
     say('¡Empieza la cuenta atrás! Tienes ' + Math.round(LIMIT / 60) + ' minutos.');
   }
 
-  /* ---------- tutorial opcional (unos 30 segundos) ---------- */
+  /* ---------- tutorial interactivo (unos 30 segundos): un paso cada vez, con guía en pantalla ---------- */
   let tut = null;
+  const ICO = {
+    look: '<svg viewBox="0 0 48 48"><path d="M8 24h32M8 24l6-6M8 24l6 6M40 24l-6-6M40 24l-6 6" stroke="#1f6f5c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    walk: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#1f6f5c" stroke-width="3"/><path d="M24 12l-5 7h10zM24 36l-5-7h10z" fill="#1f6f5c"/></svg>',
+    examine: '<svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="11" fill="none" stroke="#1f6f5c" stroke-width="3.5"/><path d="M29 29l10 10" stroke="#1f6f5c" stroke-width="4" stroke-linecap="round"/></svg>',
+    pick: '<svg viewBox="0 0 48 48"><path d="M12 38l4-10L33 11l6 6-19 19z" fill="#1d2a44"/><path d="M33 11l6 6 3-3-6-6z" fill="#f0564a"/></svg>'
+  };
   const TSTEPS = [
-    ['look', 'Mira a tu alrededor', TOUCH ? 'Arrastra el dedo por la pantalla.' : 'Arrastra con el ratón.'],
-    ['walk', 'Camina', TOUCH ? 'Usa el joystick de abajo a la izquierda.' : 'Usa las flechas o W, A, S, D.'],
-    ['examine', 'Examina', tapWord + ' la ventana de la pared derecha.'],
-    ['pick', 'Recoge', tapWord + ' el bolígrafo de la mesa. Irá a tu inventario.']
+    ['look', 'Mira a tu alrededor', TOUCH ? 'Arrastra el dedo por la pantalla, hacia los lados.' : 'Mantén pulsado el ratón y arrástralo hacia los lados.'],
+    ['walk', 'Camina', TOUCH ? 'Empuja el joystick de abajo a la izquierda.' : 'Pulsa las flechas o W, A, S, D.'],
+    ['examine', 'Examina la ventana', tapWord + ' la ventana que señala el círculo.', 'window', 'Ventana'],
+    ['pick', 'Recoge el bolígrafo', tapWord + ' el bolígrafo de la mesa. Irá a tu inventario.', 'item:pen', 'Bolígrafo']
   ];
-  function showTuto(html, btns) {
-    const t = $('tuto'); t.innerHTML = html; const row = document.createElement('div'); row.className = 'row';
+  function showTuto(html, btns, cls) {
+    const t = $('tuto'); t.innerHTML = html; t.className = cls || ''; const row = document.createElement('div'); row.className = 'row';
     (btns || []).forEach(b => { const e = document.createElement('button'); e.textContent = b[0]; if (b[2]) e.className = 'pri'; e.onclick = ev => { ev.stopPropagation(); sfx.click(); b[1](); }; row.appendChild(e); });
-    t.appendChild(row); t.classList.remove('hidden');
+    t.appendChild(row); t.classList.remove('hidden'); placeCaption();
   }
-  function hideTuto() { $('tuto').classList.add('hidden'); }
+  function hideTuto() { $('tuto').classList.add('hidden'); $('joy').classList.remove('tutpulse'); $('tutmark').classList.add('hidden'); placeCaption(); }
   function tutOffer() {
-    showTuto(`<b>¿Un tutorial de 30 segundos?</b><span>Aprenderás a mirar, caminar, examinar y recoger. El reloj no corre hasta que termines o lo saltes.</span>`, [['Sí, enséñame', tutStart, 1], ['Saltar', () => tutEnd()]]);
+    showTuto(`<b class="tt-title">¿Un tutorial de 30 segundos?</b><span>Aprenderás a mirar, caminar, examinar y recoger, paso a paso. El reloj no corre hasta que termines o lo saltes.</span>`, [['Sí, enséñame', tutStart, 1], ['Saltar', () => tutEnd()]]);
   }
-  function tutStart() { S.tut = 1; tut = { done: {}, acc: 0, pos: HOME.clone() }; if (has('pen')) tut.done.pick = 1; tutShow(); save(); }
+  function tutStart() { S.tut = 1; tut = { done: {}, acc: 0, pos: HOME.clone(), wait: 0 }; if (has('pen')) tut.done.pick = 1; tutShow(); save(); }
+  const tutCur = () => tut && !tut.wait ? TSTEPS.find(s => !tut.done[s[0]]) : null;
   function tutShow() {
-    const n = TSTEPS.filter(s => tut.done[s[0]]).length;
-    const cur = TSTEPS.find(s => !tut.done[s[0]]);   // solo el paso actual muestra su explicación: la tarjeta tapa poco
-    showTuto(`<b>Tutorial · ${n} de 4</b><ul class="tsteps">${TSTEPS.map(s => `<li class="${tut.done[s[0]] ? 'ok' : s === cur ? 'cur' : ''}"><i>${tut.done[s[0]] ? 'Hecho' : ''}</i><b>${s[1]}.</b> <span class="td">${s[2]}</span></li>`).join('')}</ul>`, [['Saltar tutorial', () => tutEnd()]]);
+    const cur = tutCur(); if (!cur) return;
+    const i = TSTEPS.indexOf(cur), dots = TSTEPS.map((s, j) => `<i class="${tut.done[s[0]] ? 'ok' : j === i ? 'cur' : ''}"></i>`).join('');
+    const bar = cur[0] === 'look' || cur[0] === 'walk' ? '<div class="tt-bar"><i></i></div>' : '';
+    showTuto(`<div class="tt-head"><b class="tt-title">Tutorial</b><span class="tt-dots" aria-hidden="true">${dots}</span><span class="tt-n">Paso ${i + 1} de ${TSTEPS.length}</span></div>` +
+      `<div class="tt-step"><span class="tt-ico tt-${cur[0]}">${ICO[cur[0]]}</span><div><b>${cur[1]}</b><span>${cur[2]}</span></div></div>${bar}`, [['Saltar tutorial', () => tutEnd()]]);
+    $('joy').classList.toggle('tutpulse', cur[0] === 'walk' && TOUCH); tutBar(cur[0] === 'look' ? tut.acc / .8 : 0);
   }
+  function tutBar(f) { const b = $('tuto').querySelector('.tt-bar i'); if (b) b.style.width = Math.min(100, f * 100) + '%'; }
   function tutEvent(k, amount) {
     if (!tut || tut.done[k]) return;
-    if (k === 'look') { tut.acc += amount; if (tut.acc < .8) return; }
+    const cur = tutCur();
+    if (k === 'look') { tut.acc += amount; if (cur && cur[0] === 'look') tutBar(tut.acc / .8); if (tut.acc < .8) return; }
     tut.done[k] = 1; sfx.ok();
-    if (TSTEPS.every(s => tut.done[s[0]])) { tut = null; S.tut = 2; save(); showTuto('<b>¡Listo!</b><span>El bolígrafo abre tu cuaderno. Ahora habla con Vicenta: cuando cierres su saludo, empieza la cuenta atrás.</span>', [['Ir con Vicenta', () => { hideTuto(); enterZone('tv'); }, 1]]); }
-    else tutShow();
+    if (TSTEPS.every(s => tut.done[s[0]])) {
+      tut = null; S.tut = 2; save(); $('joy').classList.remove('tutpulse'); $('tutmark').classList.add('hidden');
+      return showTuto('<b class="tt-title">¡Tutorial completado!</b><span>El bolígrafo de tu inventario abre tu cuaderno. Ahora habla con Vicenta: cuando cierres su saludo, empieza la cuenta atrás.</span>', [['Ir con Vicenta', () => { hideTuto(); enterZone('tv'); }, 1]], 'good');
+    }
+    if (!cur || cur[0] !== k) return tutShow();   // hecho antes de tiempo: se marca y se sigue con el paso actual
+    tut.wait = 1; $('joy').classList.remove('tutpulse'); $('tutmark').classList.add('hidden');
+    const t = $('tuto'); t.classList.add('good'); const st = t.querySelector('.tt-step'); if (st) st.innerHTML = '<span class="tt-ico tt-ok"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#1f6f5c"/><path d="M15 24l6 6 12-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>¡Bien hecho!</b><span>Vamos con el siguiente paso.</span></div>';
+    tutBar(1); later(1100, () => { if (tut) { tut.wait = 0; tutShow(); } });
   }
   function tutEnd(quiet) { tut = null; S.tut = 2; hideTuto(); save(); if (!quiet) later(250, () => enterZone('tv')); }
+  // círculo que señala el objeto del paso actual; si no está a la vista, una flecha en el borde indica hacia dónde girar
+  const tmV = new THREE.Vector3();
+  function updateTutMark() {
+    const m = $('tutmark'), cur = tutCur();
+    if (cur && cur[0] === 'walk') tutBar(HOME.distanceTo(tut.pos) / .8);
+    if (!cur || !cur[3] || ov || camBusy || S.zone !== 'home') { m.classList.add('hidden'); return; }
+    const o = ER.clickables.find(c => c.userData.it && c.userData.it.id === cur[3]); if (!o) { m.classList.add('hidden'); return; }
+    if (!o.userData.mc) { box3.setFromObject(o); o.userData.mc = o.worldToLocal(box3.getCenter(new THREE.Vector3())); }
+    tmV.copy(o.userData.mc); o.localToWorld(tmV); tmV.project(camera);
+    let x = tmV.x, y = tmV.y; const behind = tmV.z > 1; if (behind) { x = -x; y = -y; }
+    const out = behind || Math.abs(x) > .9 || Math.abs(y) > .85;
+    if (behind) { x = x < 0 ? -.86 : .86; y = 0; }   // detrás: la flecha va al lado y apunta a girar, no a mirar abajo
+    else if (out) { const k = Math.max(Math.abs(x) / .86, Math.abs(y) / .7, 1e-6); x /= k; y /= k; }
+    const px = (x + 1) / 2 * innerWidth, py = (1 - y) / 2 * innerHeight;
+    m.classList.remove('hidden'); m.classList.toggle('out', out); m.classList.toggle('left', px < innerWidth / 2);
+    m.style.transform = `translate(${px}px,${py}px)`;
+    m.querySelector('b').textContent = out ? 'Gira hacia aquí' : cur[4];
+    m.querySelector('i').style.transform = out ? `rotate(${Math.atan2(-y, x)}rad)` : '';
+  }
 
   /* ---------- señales en los objetos cercanos (sin revelar su contenido) ---------- */
   let marksOn = true; try { marksOn = localStorage.getItem('er_marks') !== '0'; } catch (e) { }
@@ -888,7 +927,7 @@
     $('btn-notes').onclick = () => { if (S.started && !S.over) openNotebook(); };
     $('btn-help').onclick = openHelp;
     $('again').onclick = () => { S.name = ''; clearSave(); location.reload(); };   // sin nombre, el guardado al salir no la recrea
-    addEventListener('resize', resize);
+    addEventListener('resize', resize); addEventListener('resize', placeCaption);
     addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   }
   function openHelp() {
@@ -1066,7 +1105,7 @@
     }
     if (mouseMoved && !camBusy) { mouseMoved = false; hover(pick()); }
     if (TOUCH) { const jv = S.started && !S.over && S.zone === 'home' && !ov && !camBusy; if (jv !== joyOn) { joyOn = jv; $('joy').classList.toggle('on', jv); if (!jv) { joy.x = joy.y = 0; $('joyknob').style.transform = ''; } } }
-    camera.updateMatrixWorld(); updateMarks();
+    camera.updateMatrixWorld(); updateMarks(); updateTutMark();
     // luz ultravioleta
     if (S.uvK > .01) {
       ray.setFromCamera(mouse, camera); tmpD.copy(ray.ray.direction); uvSpot.position.copy(camera.position); uvSpot.target.position.copy(camera.position).addScaledVector(tmpD, 4);

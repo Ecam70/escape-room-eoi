@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217">
+<link rel="stylesheet" href="css/style.css?v=20261218">
 <script type="importmap">
 { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
@@ -42,6 +42,7 @@
   <div id="marks" aria-hidden="true"></div>
   <div id="zpanel" class="hidden"></div>
   <div id="tuto" class="hidden" role="dialog" aria-live="polite"></div>
+  <div id="tutmark" class="hidden" aria-hidden="true"><i></i><b></b></div>
   <button id="back">← Volver</button>
   <div id="joy" title="Camina: arriba y abajo avanzan y retroceden, a los lados giras"><div id="joyknob"></div></div>
   <div id="clockctrl" class="hidden">
@@ -131,9 +132,9 @@
 </div>
 <div id="fade"></div>
 
-<script src="js/config.js?v=20261217"></script>
-<script src="js/variants.js?v=20261217"></script>
-<script src="js/access.js?v=20261217"></script>
+<script src="js/config.js?v=20261218"></script>
+<script src="js/variants.js?v=20261218"></script>
+<script src="js/access.js?v=20261218"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -146,7 +147,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 window.THREE = THREE;
 window.ADDONS = { RoomEnvironment, RoundedBoxGeometry, EffectComposer, RenderPass, UnrealBloomPass, OutlinePass, OutputPass };
 const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.body.appendChild(s); });
-for (const s of ['js/tex.js', 'js/world.js', 'js/game.js']) await load(s + '?v=20261217');   // versión: evita mezclar archivos de publicaciones distintas en la caché
+for (const s of ['js/tex.js', 'js/world.js', 'js/game.js']) await load(s + '?v=20261218');   // versión: evita mezclar archivos de publicaciones distintas en la caché
 window.ER.boot();
 </script>
 </body>

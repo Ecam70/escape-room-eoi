@@ -42,6 +42,13 @@ Las fases 4 y 5 quedan como propuestas futuras. En la primera entrega no cambiar
 - [x] Lean Canvas. Admitir arrastrar y soltar, además de seleccionar y pulsar. Permitir recolocar pósits y dar una orientación conceptual al fallar, sin indicar directamente la casilla.
 - [x] Puerta. Variar el código de forma coherente con la luz ultravioleta y el orden del lienzo. Integrar en el octavo reto una decisión de inversión entre tres opciones basada en los datos de esa partida. Explicar el error y permitir reintentar sin perder el progreso.
 
+### Correcciones tras la primera revisión
+
+- [x] Tutorial interactivo. Un paso cada vez, con icono animado, barra de avance al mirar y caminar, joystick iluminado en móvil, un círculo sobre el objeto que hay que examinar o recoger (o una flecha en el borde si no está a la vista) y un «¡Bien hecho!» al completar cada paso. Prueba: recorrerlo en ordenador y móvil.
+- [x] La etiqueta «Pendiente» tapaba el texto del paso. La lista de pasos desaparece; queda el paso actual y unos puntos de progreso. Prueba: captura del tutorial.
+- [x] La tarjeta del tutorial tapaba los mensajes (por ejemplo, al examinar la ventana). Con el tutorial abierto, los mensajes salen justo debajo de su tarjeta. Prueba: posición medida del mensaje y de la tarjeta.
+- [x] El bolígrafo no se veía en el inventario (azul oscuro sobre fondo oscuro). Ahora es claro, con capuchón rojo y punta dorada. Prueba: captura del inventario.
+
 ### Pruebas de aceptación de la primera entrega
 
 - [x] Completar los ocho retos mediante controles de jugador en ordenador y en móvil simulado. Comprobar 1280 × 720, 390 × 844 y 844 × 390. Registrar por separado cualquier prueba en dispositivo físico.
@@ -141,6 +148,15 @@ Correcciones hechas durante las pruebas:
 - Tras las correcciones de la revisión se repitieron la partida de control completa y dos casos de bloqueo (sin lienzo: «PROYECTO INCOMPLETO»; sin cajón: «TARJETA NO DETECTADA»). `ER.S` ya no existe y `ER.dbg.win()` sigue sin conceder la victoria. Las demás pruebas de esta página se hicieron antes de esas correcciones, que solo endurecen condiciones.
 - No hay compilación ni análisis de seguridad automático en este proyecto: no ejecutados.
 - Al terminar se borraron del navegador de pruebas las claves de prueba (`er_partida_prueba`, `er_leaderboard_prueba` y las auxiliares). `er_leaderboard_v1` y `er_partida_v1` nunca llegaron a existir.
+
+### Correcciones tras la primera revisión (evidencia)
+
+- **Ordenador 1280 × 720, a mano.** Los cuatro pasos se completan con arrastre, tecla S, clic en la ventana y clic en el bolígrafo. Tras cada paso sale «¡Bien hecho!» y el siguiente. El círculo marcó la ventana; con el bolígrafo fuera de la vista salió la flecha «Gira hacia aquí» y, al girar, el círculo «Bolígrafo». El mensaje de la ventana salió debajo de la tarjeta. Al final, «¡Tutorial completado!» y el bolígrafo visible en el inventario. Capturas: `escritorio-tutorial-paso-ventana.jpg`, `escritorio-tutorial-mensaje-visible.jpg`.
+- **Móvil 390 × 844.** Texto adaptado al tacto y joystick iluminado en el paso de caminar (`movil-390-tutorial-joystick.jpg`). Mensaje de la ventana: tarjeta hasta y = 204, mensaje desde y = 212. La etiqueta de la flecha se cortaba en el borde izquierdo; ahora se alinea hacia dentro. Prueba automática `entrar` con tutorial: todas las comprobaciones correctas y el reloj parado hasta cerrar la bienvenida. Bolígrafo en el inventario: `movil-390-boligrafo-inventario.jpg`.
+- **Móvil 844 × 390.** Tarjeta hasta y = 159, mensaje desde y = 167; círculo sobre el bolígrafo (`movil-844-tutorial-mensaje.jpg`).
+- **Partida completa de control en ordenador** tras los cambios (semilla 3, con tutorial): victoria con los ocho retos, 3 estrellas, 0 ayudas. Ninguna petición a Supabase; `er_leaderboard_v1` y `er_partida_v1` vacías. Prueba de variantes: 5000 revisadas, 0 errores.
+
+- **Revisión independiente** (nivel de riesgo 1, un revisor): ningún fallo alto ni medio; el tutorial no se puede atascar y no toca reloj, clasificación ni victoria. Cuatro detalles menores corregidos: la barra de «mirar» volvía a cero si se adelantaba otro paso; el mensaje no se recolocaba al girar el móvil; con el objeto detrás, la flecha apuntaba abajo en vez de a un lado; la tarjeta «¡Tutorial completado!» seguía visible si se iba a Vicenta sin pulsar su botón. Tras corregirlos, la prueba `entrar` con tutorial volvió a pasar entera en 1280 × 720.
 
 ### Limitaciones pendientes
 
