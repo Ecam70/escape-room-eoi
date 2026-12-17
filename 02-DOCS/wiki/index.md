@@ -20,3 +20,7 @@
 ## Trabajo en curso
 
 - [FTD: documentación del proyecto](../features/documentacion-proyecto.md)
+
+## Tareas pendientes
+
+- [FTD · Usabilidad y jugabilidad del escape room](../features/usabilidad-y-jugabilidad.md): fases 1 a 3 hechas en la rama `usabilidad-jugabilidad`, pendientes de revisión. Fases 4 y 5 pendientes.
