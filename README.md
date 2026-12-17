@@ -10,13 +10,14 @@ En Mac, doble clic en `Jugar (servidor local).command`. O desde esta carpeta:
 python3 -m http.server 8765
 ```
 
-y abre `http://localhost:8765/`.
+y abre `http://localhost:8765/`. Para una partida de prueba que no toque la clasificación común, abre `http://localhost:8765/?prueba`.
 
 ## Estructura
 
 - `index.html`, `css/`, `js/`: el juego (Three.js, sin compilación ni dependencias locales).
 - `js/config.js`: clave de acceso y conexión con la clasificación (Supabase).
 - `supabase.sql`: crea la tabla de la clasificación.
+- `tests/`: pruebas automáticas (variantes con Node y partidas completas en el navegador). No se publican.
 - `02-DOCS/wiki/`: documentación completa. Empieza por [el índice](02-DOCS/wiki/index.md).
 
 Se publica con GitHub Pages desde `main`. Solo se publica el juego (ver `_config.yml`).

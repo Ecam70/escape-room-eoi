@@ -11,21 +11,24 @@ Alumnos y coworkers del Coworking EOI Madrid 2026. Cada reto repasa un taller re
 ## Cómo se juega
 
 1. El jugador abre la página, escribe su nombre o nick y la clave de acceso.
-2. Entra en la sala. Vicenta, la Mentora Residente, le saluda desde la pantalla de la pared.
-3. Mira alrededor arrastrando el ratón. Camina con las flechas o con W, A, S, D.
-4. Hace clic en los objetos para acercarse, leerlos o usarlos.
-5. Lo que recoge va al inventario (abajo). Desde allí lee notas, enciende la linterna o pega pósits.
-6. Si se atasca, pide pistas a Vicenta. Cada reto tiene tres niveles: orientación, empujón y solución.
-7. Sale cuando pasa la tarjeta por el lector de la puerta y teclea el código correcto.
+2. Puede hacer un tutorial de unos 30 segundos: mirar, caminar, examinar y recoger.
+3. Vicenta, la Mentora Residente, le saluda desde la pantalla de la pared. La cuenta atrás empieza al cerrar ese saludo.
+4. Mira alrededor arrastrando el ratón. Camina con las flechas o con W, A, S, D. En móvil, con el joystick.
+5. Hace clic en los objetos para acercarse, leerlos o usarlos. Unos marcadores señalan los objetos cercanos.
+6. Lo que recoge va al inventario (abajo). El cuaderno guarda documentos, pistas, avances, lo aprendido y sus apuntes, y trae calculadora.
+7. Si se atasca, pide ayuda a Vicenta: orientación (gratis), pista (1 ayuda) o solución (2 ayudas). Repasar una ayuda ya vista es gratis.
+8. Sale cuando ha superado los siete retos, pasa la tarjeta, teclea el código y acierta la decisión de inversión final.
+
+La partida se guarda sola. Si se recarga la página, se puede continuar donde se dejó. El reloj no se detiene con la pestaña cerrada. Cada partida trae cifras y contraseñas distintas (variantes).
 
 ## Final de la partida
 
-- **Sale a tiempo**: ve su tiempo, las pistas usadas y una valoración de 1 a 3 estrellas.
-  - 3 estrellas: 1 pista o menos y menos de 30 minutos.
-  - 2 estrellas: 5 pistas o menos.
+- **Sale a tiempo**: ve su tiempo, las ayudas usadas y una valoración de 1 a 3 estrellas.
+  - 3 estrellas: 1 ayuda o menos y menos de 30 minutos.
+  - 2 estrellas: 5 ayudas o menos.
   - 1 estrella: el resto.
 - **Se acaba el tiempo**: la partida queda como «No superado».
-- En los dos casos el resultado entra en la **clasificación común** y se muestra la tabla.
+- En los dos casos el resultado entra una sola vez en la **clasificación común** y se muestra la tabla. Las partidas de prueba van a una clasificación simulada.
 
 ## Datos rápidos
 
@@ -37,7 +40,7 @@ Alumnos y coworkers del Coworking EOI Madrid 2026. Cada reto repasa un taller re
 | Clasificación | Compartida en Supabase (base de datos en la nube) |
 | Dónde se publica | GitHub Pages, desde la rama `main` del repositorio `Ecam70/escape-room-eoi` |
 | Idioma | Español |
-| Necesita instalar algo | No. Solo un navegador moderno con ratón y teclado |
+| Necesita instalar algo | No. Solo un navegador moderno, en ordenador o móvil |
 
 ## Páginas relacionadas
 

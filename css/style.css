@@ -306,3 +306,177 @@ html.touch #ovclose{z-index:2;width:50px;height:50px;top:max(14px,env(safe-area-
   #ovclose{top:8px;right:10px}
   .introcard{padding:20px 26px;max-height:96dvh}.introcard h1{font-size:28px}
 }
+
+/* ===================== Usabilidad y jugabilidad (diciembre de 2026) ===================== */
+.slot{padding:0;font:inherit;color:inherit}
+button:focus-visible,.cv-blk:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* portada más corta: historia breve, formulario y botón arriba */
+.introcard .lead{margin:8px 0 4px}
+.how{margin:10px 0 0;color:#c6cad6;font-size:14.5px}
+.how summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:14px;list-style:none;padding:6px 0}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:'+ '}.how[open] summary::before{content:'− '}
+.how ul{margin:4px 0 0}
+#resume{margin-top:14px;background:rgba(25,195,177,.1);border:1px solid rgba(25,195,177,.4);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#dfe9ea}
+#resume .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#resume .row button{flex:1 1 180px;margin-top:4px;padding:12px;font-size:15px;background:rgba(255,255,255,.1);border:1px solid var(--line)}
+#resume .row button.pri{background:var(--coral);border-color:var(--coral)}
+
+/* señales en objetos interactivos cercanos */
+#marks{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#marks i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
+  background:rgba(25,195,177,.35);box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 10px rgba(25,195,177,.6);animation:mkp 2.2s ease-in-out infinite}
+#marks i.hot{border-color:var(--teal)}
+@keyframes mkp{50%{box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 16px 3px rgba(25,195,177,.75)}}
+
+/* panel accesible de cada reto */
+#zpanel{position:fixed;left:16px;top:76px;max-width:min(340px,46vw);background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 14px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:8px;font-size:14px;z-index:6;animation:rise .3s}
+#zpanel>b{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+#zpanel small{color:var(--mut);font-size:12.5px;line-height:1.35}
+#zpanel button{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);padding:8px 10px;font-size:14px;min-height:38px}
+#zpanel button:hover:not(:disabled){border-color:var(--teal)} #zpanel button:disabled{opacity:.35;cursor:default}
+#zpanel button.pri{background:var(--teal);color:#06231f;font-weight:700;border-color:var(--teal)}
+.zp-stack{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.zp-stack li{display:flex;align-items:center;gap:6px;text-transform:capitalize}
+.zp-stack li button{min-height:32px!important;padding:4px 9px!important}
+.zp-stack li button:first-of-type{margin-left:auto}
+.zp-loose,.zp-row{display:flex;flex-wrap:wrap;gap:6px}
+.zp-row button,.zp-loose button{display:flex;align-items:center;gap:6px;text-transform:capitalize}
+.zp-dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.zp-dial b{font-size:24px;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.5);flex:none}
+.sw-red,.sw-c1{background:#e5413a}.sw-yellow,.sw-c3{background:#f4c430}.sw-green,.sw-c4{background:#3aa655}.sw-orange{background:#f28a1e}
+.sw-blue,.sw-c5{background:#2e6fd8}.sw-c0{background:#f4f1ea}.sw-c2{background:#1c1c1e}
+
+/* tutorial */
+#tuto{position:fixed;left:50%;top:76px;transform:translateX(-50%);width:min(460px,92vw);background:#fbfaf7;color:#1b2130;border-radius:18px;padding:14px 18px;
+  box-shadow:0 14px 44px rgba(0,0,0,.5);z-index:23;font-size:14.5px;line-height:1.4;animation:rise .3s}
+#tuto>b{display:block;color:var(--coral);font-size:15px;margin-bottom:4px}
+#tuto>span{display:block}
+#tuto .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+#tuto .row button{border:none;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:#e9ebf0;color:#1b2130}
+#tuto .row button.pri{background:var(--coral);color:#fff}
+.tsteps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.tsteps li{padding-left:58px;position:relative;min-height:20px}
+.tsteps li:not(.cur) .td{display:none}   /* solo el paso actual muestra su explicación: la tarjeta tapa menos la sala */
+.tsteps li i{position:absolute;left:0;top:1px;font-style:normal;font-size:11px;font-weight:700;color:#1f6f5c;background:#d8f2ec;border-radius:6px;padding:1px 6px}
+.tsteps li:not(.ok) i{background:#eceef2}.tsteps li:not(.ok) i::after{content:'Pendiente';color:#69718a}
+.tsteps li.ok{color:#69718a}
+
+/* cuaderno */
+.nb{width:min(720px,94vw);height:min(600px,84vh);background:#fbfaf7;color:#1b2130;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.nb-head{display:flex;align-items:baseline;gap:10px;padding:16px 20px 8px}.nb-head b{font-size:20px}.nb-head span{color:#69718a;font-size:14px}
+.nb-tabs{display:flex;gap:4px;padding:0 14px;overflow-x:auto;flex:none;border-bottom:1px solid #e3e5ea}
+.nb-tabs button{border:none;background:none;padding:10px 12px;font-size:14px;font-weight:600;color:#69718a;border-bottom:3px solid transparent;white-space:nowrap}
+.nb-tabs button.on{color:#1b2130;border-bottom-color:var(--coral)}
+.nb-body{flex:1;overflow:auto;padding:14px 20px 20px;font-size:14.5px;line-height:1.5;user-select:text;-webkit-user-select:text}
+.nb-sum{margin:0 0 10px}.nb-empty{color:#7b8496;font-style:italic}
+.nb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nb-list li{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e5ea;border-left:4px solid #c5cad5;border-radius:10px;padding:8px 12px}
+.nb-list li.ok{border-left-color:#19a596}.nb-list li span{color:#3b4252}
+.nb-docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nb-docs button{width:100%;text-align:left;border:1px solid #e3e5ea;background:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;color:#1d3f8f}
+.nb-docs button:hover{border-color:var(--teal)}
+.nb-sheet{background:#fff4c9;border-radius:10px;padding:10px 12px}
+.nb-hint{background:#fff;border:1px solid #e3e5ea;border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.nb-hint i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--coral);letter-spacing:.04em}
+.nb-notes{width:100%;height:100%;min-height:220px;border:1px solid #d5d9e2;border-radius:10px;padding:12px;font:inherit;font-size:15px;resize:none;color:#1b2130}
+.nb .calc{margin:0 auto}
+
+/* calculadora */
+.calc{width:min(300px,100%);background:#1b2130;border-radius:16px;padding:12px;color:#fff}
+.calc-disp{background:#0e1320;border-radius:10px;padding:8px 12px;text-align:right;margin-bottom:10px;min-height:62px;display:flex;flex-direction:column;justify-content:flex-end}
+.calc-disp small{color:var(--mut);font-size:12px;min-height:16px;overflow-wrap:anywhere}.calc-disp b{font-size:26px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.calc-keys button{height:44px;border-radius:10px;border:1px solid #3a4152;background:#2a3142;font-size:18px;font-weight:600}
+.calc-keys button.op{background:#1f6f5c;border-color:#2c8a63}
+.calc-keys button:active{transform:translateY(1px)}
+
+/* Lean Canvas a pantalla completa */
+.cv{width:min(1100px,96vw);height:min(760px,92vh);height:min(760px,92dvh);background:#fbfcfd;color:#1b2130;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.cv-head{padding:12px 18px 8px;display:flex;flex-direction:column;gap:2px}.cv-head b{font-size:19px}.cv-head span{font-size:13px;color:#5c6578}
+.cv-scroll{flex:1;overflow:auto;padding:0 14px 8px;min-height:0;-webkit-overflow-scrolling:touch}
+.cv-uvline{display:none;text-align:center;font-weight:800;color:#c8ff4a;text-shadow:0 0 10px #c8ff4a;letter-spacing:.05em;padding:4px;background:#1a0f33;border-radius:8px;margin-bottom:6px}
+.cv.uv .cv-uvline{display:block}.cv.uv{background:#20163a}.cv.uv .cv-blk{background:#2b2148;color:#d9d3ef;border-color:#4e3f7d}
+.cv-grid{display:grid;grid-template-columns:repeat(10,minmax(62px,1fr));grid-auto-rows:minmax(118px,auto);gap:6px;min-width:680px}
+.cv-blk{border:2px solid #2b3242;border-radius:8px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:background .15s}
+.cv-blk h4{margin:0;color:#ff5a4e;font-size:12px;letter-spacing:.06em}
+.cv-blk p{margin:0;font-family:'Caveat',cursive;font-size:20px;line-height:1.05;color:#1d4fa3}
+.cv-blk.empty{background:#f4f6f9;border-style:dashed}
+.cv-blk.over{background:#d8f2ec;border-color:var(--teal)}
+.cv-pi{position:relative;border:none;border-radius:3px;padding:8px 8px 18px;width:100%;max-width:150px;min-height:74px;font-family:'Caveat',cursive;font-size:19px;line-height:1.05;
+  color:#232a3a;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:grab;touch-action:none;text-align:center;align-self:center}
+.cv-pi i{position:absolute;left:6px;bottom:3px;font-family:'Outfit',sans-serif;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.55)}
+.cv-pi em{position:absolute;right:4px;top:-2px;font-style:normal;font-family:'Outfit',sans-serif;font-size:30px;font-weight:800;color:#c8ff4a;text-shadow:0 0 8px #c8ff4a,0 0 2px #000}
+.cv-pi.sel{outline:3px solid var(--teal);outline-offset:2px;transform:rotate(-2deg) scale(1.04)}
+.cv-pi.dragging{opacity:.35}
+.cv-pi.ghost{position:fixed;z-index:60;pointer-events:none;width:130px;transform:translate(-50%,-50%) rotate(-4deg);opacity:.95}
+.cv-tray{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #e3e5ea;background:#f1f3f7;min-height:64px;flex:none}
+.cv.uv .cv-tray{background:#1a0f33;border-color:#4e3f7d;color:#d9d3ef}
+.cv-tray>b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#69718a;flex:none}
+.cv-pis{display:flex;gap:8px;overflow-x:auto;padding:4px}
+.cv-pis .cv-pi{width:120px;flex:none;min-height:64px}
+.cv .ovmsg{padding:0 16px;font-size:13.5px;color:#b3261e;min-height:0}
+.cv .ovmsg:not(:empty){padding:6px 16px}
+.cv-foot{display:flex;gap:8px;justify-content:flex-end;padding:8px 14px 12px;flex:none}
+.cv-foot button,.decide .opts button{border-radius:12px;border:1px solid #c5cad5;background:#fff;color:#1b2130;padding:10px 16px;font-size:15px;font-weight:600}
+.cv-foot button.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+
+/* decisión final de la puerta */
+.decide{width:min(620px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;background:#fbfaf7;color:#1b2130;border-radius:18px;padding:20px 22px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.decide h3{margin:4px 0 8px;font-size:22px}.decide p{margin:6px 0;line-height:1.5;font-size:15px}.decide p.q{font-size:16px}
+.decide .opts{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.decide .opts button{display:flex;gap:12px;align-items:flex-start;text-align:left;font-weight:500;line-height:1.4}
+.decide .opts button b{flex:none;width:28px;height:28px;border-radius:50%;background:#1b2130;color:#fff;display:grid;place-items:center;font-size:14px}
+.decide .opts button:hover{border-color:var(--teal)}
+.decide .opts button.no{opacity:.6;border-style:dashed}.decide .opts button.no b{background:#b3261e}
+.decide .ovmsg{color:#b3261e;font-size:14.5px;min-height:20px;line-height:1.4}
+.dcalc summary{cursor:pointer;color:#1f6f5c;font-weight:700;padding:6px 0}
+.dcalc .calc{margin-top:6px}
+.hl-opt{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut);cursor:pointer}
+
+@media (max-width:700px){
+  #zpanel{left:8px;top:calc(max(8px,env(safe-area-inset-top)) + 54px);max-width:calc(100vw - 16px);padding:9px 11px;font-size:13.5px}
+  #tuto{top:calc(max(8px,env(safe-area-inset-top)) + 54px);padding:10px 14px;font-size:13.5px;line-height:1.35}
+  #tuto .row{margin-top:6px}#tuto .row button{padding:7px 14px}
+  .tsteps{gap:3px}
+  .nb{height:88vh;height:88dvh}
+  .nb-body{padding:12px 14px 16px}
+  .cv{width:98vw;height:94dvh;border-radius:14px}
+  #intro .introcard{padding:20px 18px}
+  .introcard h1{font-size:30px}
+}
+@media (max-height:500px){
+  #zpanel{top:52px;left:max(10px,env(safe-area-inset-left));max-width:min(300px,40vw);max-height:calc(100vh - 140px);overflow:auto;padding:8px 10px;gap:6px}
+  #zpanel button{min-height:32px;padding:5px 8px}
+  #tuto{top:50px;padding:8px 14px;font-size:13px;width:min(420px,60vw)}
+  #tuto .row{margin-top:4px}#tuto .row button{padding:5px 12px;font-size:13px}
+  .tsteps{gap:2px}
+  .nb{height:94dvh}
+  .cv{height:96dvh}.cv-head{padding:8px 14px 4px}.cv-head span{display:none}
+  .cv-grid{grid-auto-rows:minmax(92px,auto)}
+  .decide{padding:14px 18px}
+}
+/* pizarra ampliada en pantallas bajas (móvil en horizontal): el lienzo a la izquierda con toda la altura,
+   pósits, mensajes y botones en una columna a la derecha; el botón de Vicenta no tapa ningún botón */
+@media (max-height:500px) and (min-width:600px){
+  .cv{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head foot" "scroll msg" "scroll tray"}
+  .cv-head{grid-area:head;justify-content:center}.cv-scroll{grid-area:scroll;padding-top:4px}
+  .cv-foot{grid-area:foot;padding:8px 54px 4px 10px;gap:6px}.cv-foot button{padding:7px 10px;font-size:13px}
+  .cv .ovmsg{grid-area:msg;font-size:12.5px}.cv .ovmsg:not(:empty){padding:4px 12px}
+  .cv-tray{grid-area:tray;flex-direction:column;align-items:stretch;border-top:none;border-left:1px solid #e3e5ea;min-height:0;overflow:auto;padding:6px 10px 74px}
+  .cv-pis{flex-direction:column;overflow:visible}.cv-pis .cv-pi{width:100%;max-width:none;min-height:54px}
+}
+/* portada en horizontal: texto a la izquierda, formulario a la derecha, todo a la vista */
+@media (max-height:500px) and (min-width:600px){
+  #intro .introcard{width:min(860px,96vw);display:grid;grid-template-columns:1.1fr 1fr;gap:6px 22px;align-items:start;padding:16px 22px}
+  .introcard h1{font-size:26px;margin:4px 0}
+  .introcard .lead{font-size:13.5px;line-height:1.45}
+  #player{margin-top:0}
+  #player input,#access input{padding:10px 12px;font-size:15px}
+  .introcard button#start{margin-top:6px;padding:12px}
+  #playermsg,#accessmsg{min-height:14px;margin-top:2px}
+  .introcard .small{margin-top:6px}
+}

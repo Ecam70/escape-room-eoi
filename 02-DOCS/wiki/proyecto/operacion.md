@@ -36,6 +36,23 @@ python3 -m http.server 8765
 
 Este comando sirve la carpeta como una web local en el puerto 8765. Después abre `http://localhost:8765/` en el navegador.
 
+### Partidas de prueba (no tocan la clasificación común)
+
+Añade `?prueba` a la dirección: `http://localhost:8765/?prueba`. El resultado va a una clasificación simulada de ese navegador y nunca a Supabase. Solo en modo prueba:
+
+- `?prueba&semilla=7` fija la variante (la semilla 0 es la clásica: CIMA, 130, 3816).
+- `?prueba&segundos=330` acorta la partida, para probar avisos y caducidad.
+
+### Pruebas automáticas
+
+- Variantes: `node tests/variantes.test.mjs`. Comprueba que 5.000 variantes tienen una única respuesta y coinciden con las pistas.
+
+```bash
+node tests/variantes.test.mjs
+```
+
+- Partida completa en el navegador: abre `http://localhost:8765/?prueba&semilla=7`, abre la consola y escribe `const T = await import('/tests/e2e.mjs'); await T.partidaCompleta('PRUEBA')`. Juega con clics, arrastres y teclas reales. El archivo incluye también pruebas de recuperación, ayudas, avisos y bloqueo de la puerta.
+
 Lista de comprobación rápida tras un cambio:
 
 - La pantalla de inicio carga y el botón pasa a «Entrar en la sala».
@@ -48,11 +65,12 @@ Lista de comprobación rápida tras un cambio:
 
 El juego se publica con **GitHub Pages** desde la rama `main` del repositorio `Ecam70/escape-room-eoi`.
 
-1. Guarda los cambios en un commit en `main`.
-2. Súbelos a GitHub (`git push`).
-3. GitHub Pages publica la nueva versión en uno o dos minutos.
+1. Si has cambiado algún archivo de `js/` o `css/`, cambia el número de versión `?v=` en `index.html` (por ejemplo, `?v=20261217`). Así los navegadores no usan la copia antigua.
+2. Guarda los cambios en un commit en `main`.
+3. Súbelos a GitHub (`git push`).
+4. GitHub Pages publica la nueva versión en uno o dos minutos.
 
-Qué se publica: solo el juego (`index.html`, `css/`, `js/`). El archivo `_config.yml` excluye la documentación, las herramientas, `supabase.sql`, el lanzador `.command`, `README.md` y la configuración de los asistentes.
+Qué se publica: solo el juego (`index.html`, `css/`, `js/`). El archivo `_config.yml` excluye la documentación, las herramientas, las pruebas (`tests/`), `supabase.sql`, el lanzador `.command`, `README.md` y la configuración de los asistentes.
 
 Si añades un archivo nuevo que no debe ser público, añádelo a la lista `exclude` de `_config.yml`.
 
@@ -60,5 +78,5 @@ Si añades un archivo nuevo que no debe ser público, añádelo a la lista `excl
 
 1. Decide la clave y ponla en `js/config.js`. Publica.
 2. Vacía la clasificación en Supabase si quieres empezar de cero.
-3. Abre la página publicada y juega una partida corta de prueba. Borra después esa fila.
+3. Abre la página publicada con `?prueba` al final y juega una partida corta. Así no queda ninguna fila en la clasificación común.
 4. Da a los alumnos el enlace y la clave.

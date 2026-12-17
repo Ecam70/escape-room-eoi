@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261217">
 <script type="importmap">
 { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
@@ -25,24 +25,28 @@
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="topbar">
-    <div class="brand"><b>EOI</b><span>Coworking · Escape Room</span></div>
+    <div class="brand"><b>EOI</b><span id="brandname">Coworking · Escape Room</span></div>
     <div class="stats">
       <div class="stat" id="timerbox"><i>Restante</i><b id="timer">35:00</b></div>
       <div class="stat"><i>Retos</i><b id="progress">0/8</b></div>
-      <div class="stat"><i>Pistas</i><b id="hintcount">0</b></div>
+      <div class="stat" title="La orientación es gratis. Cada pista suma 1 ayuda y cada solución, 2."><i>Ayudas</i><b id="hintcount">0</b></div>
     </div>
     <div class="tools">
-      <button id="btn-help" title="Cómo se juega">?</button>
-      <button id="btn-sound" title="Sonido">♪</button>
-      <button id="btn-full" title="Pantalla completa">⛶</button>
+      <button id="btn-notes" title="Cuaderno: documentos, pistas y avances" aria-label="Abrir el cuaderno"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 19a2 2 0 0 1 2-2h11M9 7h6M9 11h4"/></svg></button>
+      <button id="btn-help" title="Cómo se juega" aria-label="Cómo se juega">?</button>
+      <button id="btn-sound" title="Sonido" aria-label="Activar o silenciar el sonido">♪</button>
+      <button id="btn-full" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
     </div>
   </div>
-  <div id="caption"></div>
+  <div id="caption" role="status" aria-live="polite"></div>
+  <div id="marks" aria-hidden="true"></div>
+  <div id="zpanel" class="hidden"></div>
+  <div id="tuto" class="hidden" role="dialog" aria-live="polite"></div>
   <button id="back">← Volver</button>
   <div id="joy" title="Camina: arriba y abajo avanzan y retroceden, a los lados giras"><div id="joyknob"></div></div>
   <div id="clockctrl" class="hidden">
     <button data-d="-60">− 1 h</button><button data-d="-5">− 5 min</button>
-    <span id="clockread">3:10</span>
+    <span id="clockread" aria-live="polite">3:10</span>
     <button data-d="5">+ 5 min</button><button data-d="60">+ 1 h</button>
   </div>
   <div id="invwrap">
@@ -52,7 +56,7 @@
   <div id="vic">
     <div id="vicbubble" class="hidden">
       <div class="vicname">Vicenta <span>· Mentora Residente</span></div>
-      <div id="victext"></div>
+      <div id="victext" aria-live="polite"></div>
       <div id="vicbtns"></div>
     </div>
     <button id="vicbtn" class="hidden" title="Pedir ayuda a Vicenta sobre este reto"><canvas id="vicavatar" width="160" height="160"></canvas><span>Pista</span></button>
@@ -62,37 +66,46 @@
 <div id="uvvig"></div>
 
 <!-- Overlay genérico -->
-<div id="overlay" class="hidden"><div id="ovbox"></div><button id="ovclose">✕</button></div>
+<div id="overlay" class="hidden"><div id="ovbox"></div><button id="ovclose" aria-label="Cerrar">✕</button></div>
 
 <!-- Intro -->
 <div id="intro">
   <div class="introcard">
-    <div class="kicker">EOI · Escuela de Organización Industrial</div>
-    <h1>La víspera del <em>Demo Day</em></h1>
-    <h2>Escape Room · Sala de coworking</h2>
-    <p>Son las <b>22:47</b>. Mañana presentas tu proyecto en el Demo Day del Coworking EOI Madrid. Te has quedado
-    repasando el pitch y el sistema de seguridad ha bloqueado la sala contigo dentro.</p>
-    <p>Todo lo que necesitas para salir lo aprendiste en los talleres. Y no estás solo: <b>Vicenta</b>, la Mentora Residente, se ha conectado por videollamada para echarte una mano.</p>
-    <ul>
-      <li class="m"><b>Arrastra</b> con el ratón para mirar a tu alrededor y usa las <b>flechas</b> del teclado para caminar por la sala.</li>
-      <li class="m"><b>Haz clic</b> en los objetos para acercarte, examinarlos y usarlos.</li>
-      <li class="t"><b>Arrastra el dedo</b> para mirar a tu alrededor y usa el <b>joystick</b> de abajo a la izquierda para caminar. Pellizca para acercar la vista.</li>
-      <li class="t"><b>Toca</b> los objetos para acercarte, examinarlos y usarlos.</li>
-      <li>Selecciona objetos del <b>inventario</b> para utilizarlos en la sala.</li>
-      <li>Tienes <b>35 minutos</b>. Tu tiempo entrará en la clasificación.</li>
-    </ul>
-    <div id="player">
-      <label for="playername">Tu nombre o nick</label>
-      <input id="playername" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Así aparecerás en la clasificación">
-      <div id="playermsg"></div>
+    <div class="introtext">
+      <div class="kicker">EOI · Escuela de Organización Industrial</div>
+      <h1>La víspera del <em>Demo Day</em></h1>
+      <p class="lead">Son las <b>22:47</b> y la sala de coworking se ha bloqueado contigo dentro. Tienes <b>35 minutos</b> para salir con lo que aprendiste en los talleres. <b>Vicenta</b>, la Mentora Residente, te echará una mano.</p>
+      <details class="how">
+        <summary>Cómo se juega</summary>
+        <ul>
+          <li class="m"><b>Arrastra</b> con el ratón para mirar y usa las <b>flechas</b> (o W, A, S, D) para caminar.</li>
+          <li class="m"><b>Haz clic</b> en los objetos para acercarte, examinarlos y usarlos.</li>
+          <li class="t"><b>Arrastra el dedo</b> para mirar y usa el <b>joystick</b> para caminar. Pellizca para acercar la vista.</li>
+          <li class="t"><b>Toca</b> los objetos para acercarte, examinarlos y usarlos.</li>
+          <li>Lo que recoges va al <b>inventario</b>. Tu <b>cuaderno</b> guarda documentos, pistas y avances.</li>
+          <li>Al entrar puedes hacer un <b>tutorial de 30 segundos</b>. El reloj empieza cuando termina.</li>
+          <li>La partida se <b>guarda sola</b>: si recargas, puedes continuar. El reloj no se detiene.</li>
+        </ul>
+      </details>
     </div>
-    <div id="access">
-      <label for="accesskey">Clave de acceso</label>
-      <input id="accesskey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escribe la clave que te han dado">
-      <div id="accessmsg"></div>
+    <div class="introform">
+      <div id="resume" class="hidden" role="region" aria-label="Partida guardada">
+        <div id="resumetext"></div>
+        <div class="row" id="resumebtns"></div>
+      </div>
+      <div id="player">
+        <label for="playername">Tu nombre o nick</label>
+        <input id="playername" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Así aparecerás en la clasificación">
+        <div id="playermsg" role="alert"></div>
+      </div>
+      <div id="access">
+        <label for="accesskey">Clave de acceso</label>
+        <input id="accesskey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="La clave que te han dado">
+        <div id="accessmsg" role="alert"></div>
+      </div>
+      <button id="start" data-gate disabled>Cargando la sala…</button>
+      <div class="small">Dificultad media-alta · 35 min · <span class="m">Ratón y teclado</span><span class="t">Mejor con el móvil en horizontal</span></div>
     </div>
-    <button id="start" disabled>Cargando la sala…</button>
-    <div class="small">Dificultad media-alta · Tiempo máximo: 35 min · <span class="m">Ratón y flechas del teclado</span><span class="t">Pantalla táctil · mejor con el móvil en horizontal</span></div>
   </div>
 </div>
 
@@ -103,7 +116,7 @@
     <h1 id="endtitle">Listo para el <em>Demo Day</em></h1>
     <div class="endstats">
       <div><i>Tiempo</i><b id="endtime">--:--</b></div>
-      <div><i>Pistas usadas</i><b id="endhints">0</b></div>
+      <div><i>Ayudas</i><b id="endhints">0</b></div>
       <div><i>Valoración</i><b id="endrank">★★★</b></div>
     </div>
     <div class="endvic"><canvas id="endavatar" width="160" height="160"></canvas>
@@ -118,8 +131,9 @@
 </div>
 <div id="fade"></div>
 
-<script src="js/config.js"></script>
-<script src="js/access.js"></script>
+<script src="js/config.js?v=20261217"></script>
+<script src="js/variants.js?v=20261217"></script>
+<script src="js/access.js?v=20261217"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -132,7 +146,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 window.THREE = THREE;
 window.ADDONS = { RoomEnvironment, RoundedBoxGeometry, EffectComposer, RenderPass, UnrealBloomPass, OutlinePass, OutputPass };
 const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.body.appendChild(s); });
-for (const s of ['js/tex.js', 'js/world.js', 'js/game.js']) await load(s);
+for (const s of ['js/tex.js', 'js/world.js', 'js/game.js']) await load(s + '?v=20261217');   // versión: evita mezclar archivos de publicaciones distintas en la caché
 window.ER.boot();
 </script>
 </body>

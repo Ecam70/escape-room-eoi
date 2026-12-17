@@ -203,8 +203,8 @@
     }
     return ER.tex(c);
   }
-  function postitCanvas(p) {
-    const c = mk(256, 256), x = c.getContext('2d');
+  function postitCanvas(p, c) {
+    c = c || mk(256, 256); const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 256, 256);
     const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, p.color); g.addColorStop(1, p.color); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     x.fillStyle = 'rgba(0,0,0,.07)'; x.fillRect(0, 0, 256, 34);
     x.fillStyle = 'rgba(0,0,0,.06)'; x.beginPath(); x.moveTo(256, 256); x.lineTo(200, 256); x.lineTo(256, 205); x.fill();
@@ -214,31 +214,15 @@
     let y = 148 - lines.length * 26; lines.forEach(l => { x.fillText(l, 128, y); y += 52; });
     return c;
   }
-  function glowText(text, w, h, font, color) {
-    const c = mk(w, h), x = c.getContext('2d'); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
+  function glowText(text, w, h, font, color, c) {
+    c = c || mk(w, h); const x = c.getContext('2d'); x.clearRect(0, 0, w, h); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.shadowColor = color; x.shadowBlur = h * .18; x.fillStyle = color; x.fillText(text, w / 2, h / 2); x.shadowBlur = 0; x.fillText(text, w / 2, h / 2);
     return c;
   }
   ER.glowText = glowText;
 
   /* ============ Documentos ============ */
-  ER.WORKSHOPS = [
-    [1, 'Creatividad y co-creación', 'María Calvo', '04 MAR'],
-    [2, 'De la idea de negocio al plan de acción', 'Begoña Beviá', '12 MAR'],
-    [3, 'Del Design Thinking al Lean Startup', 'Patricia R. Cimas', '19 MAR'],
-    [4, 'Productividad y gestión del tiempo', 'Mabel Casares', '26 MAR'],
-    [5, 'Marketing para la acción comercial: el plan de marketing', 'Ramón Arjona', '09 ABR'],
-    [6, 'IA aplicada a la gestión del proyecto', 'Pedro Martín', '16 ABR'],
-    [7, 'Social Media Marketing', 'Carol Sanz', '23 ABR'],
-    [8, 'Compliance jurídico-fiscal', 'Wilma Conde', '29 ABR'],
-    [9, 'Emprendimiento creativo con LEGO', 'Eva Seguido', '06 MAY'],
-    [10, 'Finanzas esenciales y alternativas de financiación', 'Mireia Badía', '14 MAY'],
-    [11, 'Ponencias de coworkers: Startup Wars · Branding · Agentes de IA', 'Gonzalo Oliveros · Javier García · Enrique Arias', '28 MAY'],
-    [12, 'Copywriting estratégico', 'Raquel Barbadillo', '04 JUN'],
-    [13, 'Aspectos básicos de los mecanismos de financiación', 'Francisco Inglés', '11 JUN'],
-    [14, 'Presentaciones eficaces', 'María Calvo', '18 JUN'],
-    [15, 'LinkedIn para ventas 360', 'Ramón Arjona', '02 JUL']
-  ];
+  // ER.WORKSHOPS se define en variants.js
   function docProgram() {
     const W = 1000, H = 1414, c = mk(W, H), x = c.getContext('2d');
     x.fillStyle = '#faf8f3'; x.fillRect(0, 0, W, H);
@@ -265,7 +249,7 @@
     return c;
   }
   function hexPath(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; x[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); }
-  ER.PHASES = [['EMPATIZAR', '#e5413a', 'red'], ['DEFINIR', '#f4c430', 'yellow'], ['IDEAR', '#3aa655', 'green'], ['PROTOTIPAR', '#f28a1e', 'orange'], ['TESTEAR', '#2e6fd8', 'blue']];
+  ER.PHASES = [['EMPATIZAR', '#e5413a', 'red', 'roja'], ['DEFINIR', '#f4c430', 'yellow', 'amarilla'], ['IDEAR', '#3aa655', 'green', 'verde'], ['PROTOTIPAR', '#f28a1e', 'orange', 'naranja'], ['TESTEAR', '#2e6fd8', 'blue', 'azul']];
   function docDT() {
     const W = 900, H = 1273, c = mk(W, H), x = c.getContext('2d');
     x.fillStyle = '#12233d'; x.fillRect(0, 0, W, H);
@@ -277,7 +261,8 @@
       const p = ER.PHASES[pi], q = pos[i];
       x.fillStyle = p[1]; hexPath(x, q[0], q[1], 150); x.fill();
       x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 5; hexPath(x, q[0], q[1], 132); x.stroke();
-      x.fillStyle = pi === 1 ? '#1b2130' : '#fff'; x.font = `800 34px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p[0], q[0], q[1]);
+      x.fillStyle = pi === 1 ? '#1b2130' : '#fff'; x.font = `800 34px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p[0], q[0], q[1] - 12);
+      x.font = `600 22px ${F}`; x.fillText('pieza ' + p[3], q[0], q[1] + 26);
     });
     x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#c9d3e6'; x.font = `400 28px ${F}`;
     x.fillText('Cinco fases. Un solo orden. Mil iteraciones.', 60, 1150);
@@ -326,11 +311,15 @@
     return c;
   }
   function docMaria() {
-    const [c, x] = paperBase(860, 620, '#fdf3e3', false);
+    const [c, x] = paperBase(860, 980, '#fdf3e3', false);
     x.fillStyle = '#b3261e'; x.font = `700 26px ${F}`; x.fillText('TALLER 1 · CREATIVIDAD Y CO-CREACIÓN', 60, 80);
-    x.fillStyle = '#232a3a'; x.font = `500 48px ${HW}`;
-    wrap(x, 'Para abrir mi cajón no hace falta llave: hace falta pensar con orden.\nPrimero, los HECHOS. Después, las EMOCIONES. Luego, los RIESGOS. Y solo al final, las IDEAS NUEVAS.\nCada cosa con su sombrero.', 60, 150, 740, 56);
-    x.fillStyle = '#1d3f8f'; x.font = `700 56px ${HW}`; x.fillText('— María C.', 560, 570);
+    x.fillStyle = '#232a3a'; x.font = `500 44px ${HW}`;
+    let y = wrap(x, 'Mi cajón no tiene llave: se abre pensando con orden. Así prepararemos la reunión del lunes sobre FacturIA, punto por punto:', 60, 146, 740, 50) + 10;
+    x.font = `500 42px ${HW}`;
+    ['1. Antes de opinar sobre el precio, ¿qué dicen los números de la hoja de Mireia?', '2. ¿Cómo se siente un autónomo cuando recibe una factura con errores? Corazonadas, sin justificar.', '3. Antes de firmar con el servidor más barato: ¿qué puede salir mal?', '4. Por último, propuestas nuevas para captar clientes sin pagar anuncios.']
+      .forEach(t => { y = wrap(x, t, 72, y, 720, 48) + 12; });
+    x.fillStyle = '#1d3f8f'; x.font = `600 40px ${HW}`; wrap(x, 'Un sombrero para cada punto, de izquierda a derecha.', 60, y + 8, 740, 46);
+    x.font = `700 56px ${HW}`; x.fillText('— María C.', 560, 940);
     return c;
   }
   function bookPage(title, sub, paras) {
@@ -366,8 +355,8 @@
   }
   /* ============ Pantallas y rótulos ============ */
   ER.KP = { w: 300, h: 500 };
-  function keypadCanvas(uv) {
-    const c = mk(300, 500), x = c.getContext('2d');
+  function keypadCanvas(uv, c, code) {
+    c = c || mk(300, 500); const x = c.getContext('2d'); x.clearRect(0, 0, 300, 500); code = code || '3816';
     if (!uv) {
       x.fillStyle = '#22252c'; x.fillRect(0, 0, 300, 500);
       x.fillStyle = '#07150f'; rr(x, 30, 26, 240, 64, 8); x.fill();
@@ -381,7 +370,7 @@
       if (!uv) {
         x.fillStyle = k === 'C' ? '#6a302c' : k === '✓' ? '#27775a' : '#434956'; rr(x, kx, ky, 68, 68, 12); x.fill();
         x.fillStyle = '#fff'; x.font = `600 32px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k, kx + 34, ky + 36);
-      } else if ('1368'.includes(k)) {
+      } else if (code.includes(k)) {
         x.strokeStyle = 'rgba(190,255,90,.95)'; x.lineWidth = 2.5;
         for (let q = 0; q < 6; q++) { x.beginPath(); x.ellipse(kx + 34, ky + 38, 7 + q * 4, 10 + q * 4.6, .3, Math.PI * (1 + q * .03), Math.PI * (2 - q * .03)); x.stroke(); }
       }
@@ -451,13 +440,24 @@
     ER.T.laptop.needsUpdate = true;
   };
 
+  /* ============ Variante de la partida ============ */
+  ER.setVariant = function (V) {
+    ER.V = V;
+    ER.POSTITS.pi_ing.text = 'Suscripción ' + V.P + ' €/mes';
+    for (const k in ER.POSTITS) ER.POSTITS[k].digit = V.digits[k];
+    const T = ER.T; if (!T || !T.postit) return;   // las texturas aún no existen: se dibujarán ya con estos datos
+    postitCanvas(ER.POSTITS.pi_ing, ER.postitCanvas.pi_ing); T.postit.pi_ing.needsUpdate = true;
+    for (const k in ER.POSTITS) { glowText(String(ER.POSTITS[k].digit), 256, 256, `800 190px ${F}`, '#c8ff4a', T.uvDigitCanvas[k]); T.uvDigit[k].needsUpdate = true; }
+    keypadCanvas(true, T.keypadUVCanvas, V.code); T.keypadUV.needsUpdate = true;
+  };
+
   /* ============ Construcción ============ */
   ER.makeTextures = function () {
     const T = ER.T = {};
     T.floor = floorTex(); T.brick = brickTex(); T.wall = plainTex('#e7e3da', 2); T.accent = plainTex('#1d4a55', 4); T.ceil = plainTex('#f1f0ec', 6);
     T.sky = skyTex(); T.rug = rugTex(); T.board = boardTex();
     T.clock = ER.tex(clockFace()); T.vinyl = ER.tex(vinyl());
-    T.keypad = ER.tex(keypadCanvas(false)); T.keypadUV = ER.tex(keypadCanvas(true));
+    T.keypad = ER.tex(keypadCanvas(false)); T.keypadUVCanvas = keypadCanvas(true, null, ER.V && ER.V.code); T.keypadUV = ER.tex(T.keypadUVCanvas);
     T.tvCanvas = mk(1024, 576); T.tv = ER.tex(T.tvCanvas); ER.drawTV({});
     T.laptopCanvas = mk(512, 320); T.laptop = ER.tex(T.laptopCanvas); ER.drawLaptop(false);
     T.neon = ER.tex(glowText('haz que suceda', 1024, 256, `700 150px ${HW}`, '#ff6f91'));
@@ -468,6 +468,7 @@
       const p = ER.POSTITS[k]; ER.postitCanvas[k] = postitCanvas(p); T.postit[k] = ER.tex(ER.postitCanvas[k]);
       T.uvDigit[k] = ER.tex(glowText(String(p.digit), 256, 256, `800 190px ${F}`, '#c8ff4a'));
     }
+    T.uvDigitCanvas = {}; for (const k in T.uvDigit) T.uvDigitCanvas[k] = T.uvDigit[k].image;
     T.uvBoard = ER.tex(glowText('EL ORDEN LO MARCA EL LIENZO:  1 → 9', 2048, 160, `800 86px ${F}`, '#c8ff4a'));
     T.uvWall = ER.tex(glowText('Confía en el proceso. — V.', 1024, 200, `700 110px ${HW}`, '#7df9ff'));
     T.spines = {

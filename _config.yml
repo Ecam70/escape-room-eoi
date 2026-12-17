@@ -5,6 +5,7 @@ exclude:
   - AGENTS.md
   - 01-TOOLS/
   - 02-DOCS/
+  - tests/
   - supabase.sql
   - "Jugar (servidor local).command"
   - README.md

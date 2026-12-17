@@ -93,7 +93,11 @@
     rbox(.36, .24, .01, .006, M.alu, lid, 0, .12, 0); plane(.34, .2125, new T3.MeshBasicMaterial({ map: T.laptop, color: 0xcccccc }), lid, 0, .122, .0056);
     // nota de Mabel + boli + tazas
     const note = plane(.24, .312, texMat(T.mabel, { color: 0xd8d8d8 }), scene, -.42, .7815, -.47); note.rotation.x = -PI / 2; note.rotation.z = .18; reg(note, 'note', 'Nota manuscrita');
-    const pen = cyl(.006, .006, .14, M.navy, scene, -.2, .787, -.42, 8); pen.rotation.z = PI / 2; pen.rotation.y = .9;
+    // bolígrafo: objeto del tutorial (se recoge y abre el cuaderno); lleva una caja invisible para que sea fácil de tocar
+    const PG = group(scene, -.2, .787, -.42, .9); const pen = cyl(.006, .006, .14, M.navy, PG, 0, 0, 0, 8); pen.rotation.z = PI / 2;
+    const pcap = cyl(.0075, .0075, .03, M.coral, PG, .055, 0, 0, 8); pcap.rotation.z = PI / 2;
+    const phit = box(.22, .07, .1, ghost, PG, 0, .02, 0); phit.castShadow = phit.receiveShadow = false;
+    R.items = {}; R.items.pen = reg(PG, 'item:pen', 'Bolígrafo');
     const mug = (parent, x, y, z, mat) => { const g = group(parent, x, y, z); cyl(.04, .034, .09, mat, g, 0, .045, 0); const h = mesh(new T3.TorusGeometry(.026, .007, 8, 16), mat, g, .045, .047, 0); cyl(.035, .035, .004, std(0x3a2417, .4), g, 0, .082, 0); return g; };
     mug(scene, -.52, .78, -1.2, M.coral); mug(scene, .25, .78, -1.28, M.white);
 
@@ -113,13 +117,13 @@
     for (const k in BR) {
       const d = BR[k], g = group(LG, d[2], R.BH / 2, d[3], d[4]), m = std(d[0], .32);
       box(.16, R.BH, .08, m, g, 0, 0, 0);
+      const nm = plane(.13, .045, new T3.MeshBasicMaterial({ map: ER.tex(ER.labelCanvas(d[1].toUpperCase(), 256, 88, null, k === 'yellow' ? '#1b2130' : '#ffffff', `800 56px ${ER.FONT}`)), transparent: true }), g, 0, 0, .0405); nm.castShadow = false;
       for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) cyl(.015, .015, .012, m, g, -.06 + i * .04, R.BH / 2 + .006, -.02 + j * .04, 12);
       reg(g, 'brick:' + k, 'Pieza ' + d[1], 'lego'); R.bricks[k] = { g, home: g.position.clone(), ry: d[4] };
     }
     R.bricks.blue.g.visible = false;
     const lc = plane(.27, .18, texMat(T.legocard, { color: 0xd8d8d8 }), LG, -.74, .003, .4); lc.rotation.x = -PI / 2; lc.rotation.z = -.2; reg(lc, 'legocard', 'Tarjeta del reto', 'lego');
     const mkFlat = (w, h, mat, parent, x, y, z, rz) => { const p = plane(w, h, mat, parent, x, y, z); p.rotation.x = -PI / 2; p.rotation.z = rz || 0; return p; };
-    R.items = {};
     R.items.pi_cost = reg(mkFlat(.085, .085, texMat(T.postit.pi_cost), ld, -.08, -.025, -.11, .2), 'item:pi_cost', 'Pósit verde', 'lego');
     R.items.noteMaria = reg(mkFlat(.11, .08, texMat(T.maria), ld, .07, -.025, -.1, -.15), 'item:noteMaria', 'Nota doblada', 'lego');
 
@@ -223,7 +227,7 @@
     const CH = R.clockHinge = group(scene, -1.58, 2.3, Z - .03, PI); reg(CH, 'clock', 'Reloj de pared');
     const CK = group(CH, .32, 0, 0);
     const rim = cyl(.32, .32, .05, M.black, CK, 0, 0, .025, 48); rim.rotation.x = PI / 2;
-    mesh(new T3.CircleGeometry(.297, 48), texMat(T.clock, { roughness: .6 }), CK, 0, 0, .0515).castShadow = false;
+    R.clockFace = mesh(new T3.CircleGeometry(.297, 48), texMat(T.clock, { roughness: .6 }), CK, 0, 0, .0515); R.clockFace.castShadow = false; R.clockCK = CK;
     const hg = new T3.BoxGeometry(.024, .17, .006); hg.translate(0, .07, 0); R.hHand = mesh(hg, M.black, CK, 0, 0, .058);
     const mg = new T3.BoxGeometry(.015, .26, .006); mg.translate(0, .115, 0); R.mHand = mesh(mg, M.black, CK, 0, 0, .066);
     const cc = cyl(.018, .018, .02, M.coral, CK, 0, 0, .066, 16); cc.rotation.x = PI / 2;
@@ -231,7 +235,7 @@
     const KY = R.items.key = group(scene, -1.9, 2.3, Z - .03, PI); reg(KY, 'item:key', 'Llave pequeña', 'clock'); KY.visible = false;
     const gold = std(0xe2b64a, .3, .9);
     mesh(new T3.TorusGeometry(.03, .008, 8, 20), gold, KY, 0, .03, 0); box(.012, .09, .008, gold, KY, 0, -.045, 0); box(.03, .012, .008, gold, KY, .014, -.07, 0); box(.022, .012, .008, gold, KY, .01, -.088, 0);
-    const tag = plane(.11, .045, texMat(ER.tex(ER.labelCanvas('Mabel C.', 256, 104, '#f4f1e8', '#b3261e', `700 54px ${ER.HAND}`))), KY, .1, .0, .002); tag.rotation.z = -.2;
+    const tag = plane(.11, .045, texMat(ER.tex(ER.labelCanvas('Taller 4', 256, 104, '#f4f1e8', '#b3261e', `700 54px ${ER.HAND}`))), KY, .1, .0, .002); tag.rotation.z = -.2;
     cyl(.004, .004, .03, M.chrome, KY, 0, .07, 0, 6);
 
     /* ---------- Programa, puerta y teclado (pared sur) ---------- */
