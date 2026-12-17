@@ -11,7 +11,7 @@ Alumnos y coworkers del Coworking EOI Madrid 2026. Cada reto repasa un taller re
 ## Cómo se juega
 
 1. El jugador abre la página, escribe su nombre o nick y la clave de acceso.
-2. Puede hacer un tutorial de unos 30 segundos: mirar, caminar, examinar y recoger.
+2. Puede hacer un tutorial interactivo de unos 30 segundos, paso a paso, con el objeto señalado en pantalla: mirar, caminar, examinar y recoger.
 3. Vicenta, la Mentora Residente, le saluda desde la pantalla de la pared. La cuenta atrás empieza al cerrar ese saludo.
 4. Mira alrededor arrastrando el ratón. Camina con las flechas o con W, A, S, D. En móvil, con el joystick.
 5. Hace clic en los objetos para acercarse, leerlos o usarlos. Unos marcadores señalan los objetos cercanos.
