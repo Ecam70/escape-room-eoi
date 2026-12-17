@@ -1,11 +1,11 @@
 ---
 author: Ecam
 branch: usabilidad-jugabilidad
-status: in-progress
+status: done
 ---
 # FTD · Usabilidad y jugabilidad de La víspera del Demo Day
 
-Propuesta del 17 de diciembre de 2026. En ejecución en la rama `usabilidad-jugabilidad` (fases 1 a 3).
+Propuesta del 17 de diciembre de 2026. Fases 1 a 3 hechas en la rama `usabilidad-jugabilidad` e integradas en `main`.
 
 ## Intención
 
@@ -168,4 +168,4 @@ Correcciones hechas durante las pruebas:
 
 ## Siguiente paso
 
-Revisión de la rama `usabilidad-jugabilidad` por la persona responsable. No se ha integrado en `main` ni publicado. Las fases 4 y 5 quedan para una intervención posterior.
+Revisado y aprobado por la persona responsable el 17 de diciembre de 2026. Integrado en `main` y publicado en GitHub Pages. Pendiente: probar en un teléfono real. Las fases 4 (competición) y 5 (formación) quedan para una intervención posterior.
