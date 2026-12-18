@@ -22,6 +22,7 @@ Notas:
 
 - La clave pública está pensada para ir en la página. No es secreta. Nunca pongas ahí la clave **service_role** (esa sí es secreta).
 - Si `url` y `key` están vacías, cada navegador ve solo sus propias partidas.
+- **Evitar que Supabase se pause.** El plan gratuito pausa la base de datos tras 7 días sin actividad. `supabase-activo.sql` crea la tabla `escape_room_eoi_activo` y una tarea programada (pg_cron) que suma 1 a su campo `numero` los días 1, 7, 13, 19, 25 y 31 de cada mes, a las 04:00 UTC. Se ejecuta una vez en el SQL Editor. Para ver que funciona: `select * from cron.job_run_details order by start_time desc limit 5;`
 - Para **vaciar la clasificación** antes de una sesión: en Supabase, Table Editor, tabla `scores`, selecciona las filas y bórralas.
 
 ## 3. Probar en tu ordenador
